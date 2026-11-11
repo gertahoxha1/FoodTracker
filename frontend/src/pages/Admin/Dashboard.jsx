@@ -10,10 +10,10 @@ import moment from "moment";
 import { addThousandsSeperator } from "../../utils/helper";
 import InfoCard from "../../components/cards/InfoCard";
 import { LuArrowRight } from "react-icons/lu";
-import TaskListTable from "../../components/layouts/TaskListTable"
+import TaskListTable from "../../components/layouts/TaskListTable";
 import CustomPieChart from "../../components/charts/CustomPieChart";
 
-const COLORS = ["#8D51FF", "#00B8DB", "#7BCE00"]
+const COLORS = ["#8D51FF", "#00B8DB", "#7BCE00"];
 
 const Dashboard = () => {
   useUserAuth();
@@ -27,24 +27,25 @@ const Dashboard = () => {
 
   //prepare chart data
   const prepareChartData = (data) => {
-    const taskDistribution = data?.taskDistribution || null;
-    const taskPriorityLevels = data?.taskPriorityLevels || null;
+    const taskDistribution = data?.taskDistribution || {};
+    const taskPriorityLevels = data?.taskPriorityLevels || {};
 
     const taskDistributionData = [
-      {status: "Pending", count: taskDistribution?.Pending || 0},
-      {status: "In Progress", count: taskDistribution?.InProgress || 0},
-      {status: "Completed", count: taskDistribution?.Completed || 0},
-    ]
-    
-    setPieChartData(taskDistribution);
-    const PriorityLevelData = [
-      { priority:"Low", count: taskPriorityLevels?.Low || 0},
-      { priority:"Medium", count: taskPriorityLevels?.Medium || 0 },
-      { priority:"High", count: taskPriorityLevels?.High || 0 },
-    ]
+      { status: "Pending", count: taskDistribution.Pending || 0 },
+      { status: "In Progress", count: taskDistribution.InProgress || 0 },
+      { status: "Completed", count: taskDistribution.Completed || 0 },
+    ];
 
-    setBarChartData(PriorityLevelData)
-  }
+    setPieChartData(taskDistributionData);
+
+    const priorityLevelData = [
+      { priority: "Low", count: taskPriorityLevels.Low || 0 },
+      { priority: "Medium", count: taskPriorityLevels.Medium || 0 },
+      { priority: "High", count: taskPriorityLevels.High || 0 },
+    ];
+
+    setBarChartData(priorityLevelData);
+  };
 
   const getDashboardData = async () => {
     try {
@@ -60,9 +61,9 @@ const Dashboard = () => {
     }
   };
 
-  const onSeeMore = () =>{
-    navigate('/admin/tasks')
-  }
+  const onSeeMore = () => {
+    navigate("/admin/tasks");
+  };
 
   useEffect(() => {
     getDashboardData();
@@ -120,14 +121,9 @@ const Dashboard = () => {
             <div className="flex items-center justify-between">
               <h5 className="font-medium">Task Distribution</h5>
             </div>
+        <CustomPieChart data={pieChartData} colors={COLORS}></CustomPieChart>
           </div>
         </div>
-
-        <CustomPieChart
-        data={pieChartData}
-        colors={COLORS} >
-        </CustomPieChart>
-
 
 
         <div className="md:col-span-2">
@@ -135,15 +131,13 @@ const Dashboard = () => {
             <div className="flex items-center justify-between">
               <h5 className="text-lg">Recent Tasks</h5>
               <button className="card-btn" onClick={onSeeMore}>
-                See All <LuArrowRight className="text-base"/>
+                See All <LuArrowRight className="text-base" />
               </button>
             </div>
-            <TaskListTable tableData={dashboardData?.recentTasks || [] }/>
+            <TaskListTable tableData={dashboardData?.recentTasks || []} />
           </div>
         </div>
       </div>
-
-
     </DashboardLayout>
   );
 };
