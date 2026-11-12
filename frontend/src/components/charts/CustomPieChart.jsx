@@ -7,6 +7,8 @@ import {
   ResponsiveContainer,
   Legend,
 } from "recharts";
+import CustomTooltip from "./CustomTooltip";
+import CustomLegend from "./CustomLegend";
 
 const CustomPieChart = ({ data, colors }) => {
   return (
@@ -30,8 +32,8 @@ const CustomPieChart = ({ data, colors }) => {
           ))}
         </Pie>
 
-        <Tooltip />
-        <Legend />
+        <Tooltip content={<CustomTooltip/>} />
+        <Legend content={<CustomLegend/>} />
       </PieChart>
     </ResponsiveContainer>
   );

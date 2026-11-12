@@ -12,6 +12,7 @@ import InfoCard from "../../components/cards/InfoCard";
 import { LuArrowRight } from "react-icons/lu";
 import TaskListTable from "../../components/layouts/TaskListTable";
 import CustomPieChart from "../../components/charts/CustomPieChart";
+import CustomBarChart from "../../components/charts/CustomBarChart";
 
 const COLORS = ["#8D51FF", "#00B8DB", "#7BCE00"];
 
@@ -124,6 +125,17 @@ const Dashboard = () => {
         <CustomPieChart data={pieChartData} colors={COLORS}></CustomPieChart>
           </div>
         </div>
+
+        <div>
+          <div className="card">
+            <div className="flex items-center justify-between">
+              <h5 className="font-medium">Task Priority Levels</h5>
+            </div>
+        <CustomBarChart data={barChartData}></CustomBarChart>
+          </div>
+        </div>
+
+
 
 
         <div className="md:col-span-2">
