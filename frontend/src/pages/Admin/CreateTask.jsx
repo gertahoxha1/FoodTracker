@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import DashboardLayout from "../../components/layouts/DashboardLayout";
 import { PRIORITY_DATA } from "../../utils/data";
 import axiosInstance from "../../utils/axiosInstance";
@@ -11,6 +11,8 @@ import SelectDropdown from "../../components/inputs/SelectDropdown";
 import SelectUsers from "../../components/inputs/SelectUsers";
 import ToDoListInput from "../../components/inputs/ToDoListInput";
 import AddAttachementsInput from "../../components/inputs/AddAttachementsInput";
+import DeleteAlert from "../../components/DeleteAlert";
+import Modal from "../../components/Modal";
 
 const CreateTask = () => {
   const location = useLocation();
@@ -30,7 +32,7 @@ const CreateTask = () => {
   const [currentTask, setCurrentTask] = useState();
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [openDeleteAlert, setDeleteAlert] = useState(false);
+  const [openDeleteAlert, setOpenDeleteAlert] = useState(false);
   const handleValueChange = (key, value) => {
     setTaskData((prevData) => ({ ...prevData, [key]: value }));
   };
@@ -49,69 +51,139 @@ const CreateTask = () => {
 
   //create task
   const createTask = async () => {
-    setLoading(true)
-    try{
+    setLoading(true);
+    try {
       const todolist = taskData.todoCheckList?.map((item) => ({
-        text:item,
-        completed:false,
-      }))
+        text: item,
+        completed: false,
+      }));
       const response = await axiosInstance.post(API_PATHS.TASKS.CREATE_TASK, {
         ...taskData,
         dueDate: new Date(taskData.dueDate).toISOString(),
-        todoCheckList:todolist,
-      })
+        todoCheckList: todolist,
+      });
 
-      toast.success("Task Created Successfully")
-      
-      clearData()
-    }catch(error){
-      console.log("Error creating task:", error)
-      setLoading(false)
-    }finally{
-      setLoading(false)
+      toast.success("Task Created Successfully");
+
+      clearData();
+    } catch (error) {
+      console.log("Error creating task:", error);
+      setLoading(false);
+    } finally {
+      setLoading(false);
     }
   };
 
   //update task
-  const updateTask = async () => {};
+  const updateTask = async () => {
+    setLoading(true);
+
+    try {
+      const todolist = taskData.todoCheckList?.map((item) => {
+        const prevToDoCheckList = currentTask?.todoCheckList || [];
+        const matchedTask = prevToDoCheckList.find((task) => task.text == item);
+
+        return {
+          text: item,
+          completed: matchedTask ? matchedTask.completed : false,
+        };
+      });
+      const response = await axiosInstance.put(
+        API_PATHS.TASKS.UPDATE_TASK(taskId),
+        {
+          ...taskData,
+          dueDate: new Date(taskData.dueDate).toISOString(),
+          todoCheckList: todolist,
+        },
+      );
+      toast.success("Task Updated Successfully");
+    } catch (error) {
+      console.error("Error creating task:", error);
+      setLoading(false);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSubmit = async () => {
-    setError(null)
+    setError(null);
 
     //input validation
-    if(!taskData.title.trim()){
-      setError("Title is required.")
-      return
+    if (!taskData.title.trim()) {
+      setError("Title is required.");
+      return;
     }
-    if(!taskData.description.trim()){
-      setError("Description is required.")
-      return
+    if (!taskData.description.trim()) {
+      setError("Description is required.");
+      return;
     }
-    if(!taskData.dueDate){
-      setError("Due date is required")
-      return
+    if (!taskData.dueDate) {
+      setError("Due date is required");
+      return;
     }
 
-    if(taskData.assignedTo?.length === 0){
-      setError("Task not assigned to any member")
-      return
+    if (taskData.assignedTo?.length === 0) {
+      setError("Task not assigned to any member");
+      return;
     }
-    if(taskData.todoCheckList?.length === 0) {
-      setError("Add atleast one todo task")
-      return
+    if (taskData.todoCheckList?.length === 0) {
+      setError("Add atleast one todo task");
+      return;
     }
-    if(taskId){
-      updateTask()
-      return
+    if (taskId) {
+      updateTask();
+      return;
     }
-    createTask()
+    createTask();
   };
 
   //get task info by id
-  const getTaskDetailsById = async () => {};
+  const getTaskDetailsById = async () => {
+    try {
+      const response = await axiosInstance.get(
+        API_PATHS.TASKS.GET_TASK_BY_ID(taskId),
+      );
+      if (response.data) {
+        const taskInfo = response.data;
+        setCurrentTask(taskInfo);
+        setTaskData((prevState) => ({
+          title: taskInfo.title,
+          description: taskInfo.description,
+          priority: taskInfo.priority,
+          dueDate: taskInfo.dueDate
+            ? moment(taskInfo.dueDate).format("YYYY-MM-DD")
+            : null,
+          assignedTo: taskInfo?.assignedTo?.map((item) => item?._id) || [],
+          todoCheckList:
+            taskInfo?.todoCheckList?.map((item) => item?.text) || [],
+          attachements: taskInfo?.attachements || [],
+        }));
+      }
+    } catch (error) {
+      console.error("Error fetching users:", error);
+    }
+  };
 
   //delete task
-  const deleteTask = async () => {};
+  const deleteTask = async () => {
+    try {
+      await axiosInstance.delete(API_PATHS.TASKS.DELETE_TASK(taskId));
+      setOpenDeleteAlert(false);
+      toast.success("Expense details deleted successfully");
+      navigate("/admin/tasks");
+    } catch (error) {
+      console.error(
+        "Error deleting expense:",
+        error.response?.data?.message || error.message,
+      );
+    }
+  };
+  useEffect(() => {
+    if (taskId) {
+      getTaskDetailsById(taskId);
+    }
+    return () => {};
+  }, [taskId]);
 
   return (
     <DashboardLayout activeMenu="Create Task">
@@ -120,16 +192,22 @@ const CreateTask = () => {
           <div className="form-card col-span-3">
             <div className="flex items-center justify-between">
               <h2 className="text-xl md:text-xl font-medium">
-                {taskId ? "Update Task" : "Create Task"}</h2>
+                {taskId ? "Update Task" : "Create Task"}
+              </h2>
 
               {taskId && (
-                <button className="flex items-center gap-1.5 text-[13px] font-medium text-rose-500 bg-rose-50 rounded px-2 py-1 border border-rose-100 hover:border-rose-300 cursor-pointer" onClick={() => setOpenDeleteAlert(true)}>
-                  <LuTrash2 className="text-base">Delete</LuTrash2>
+                <button
+                  className="flex items-center gap-1.5 text-[13px] font-medium text-rose-500 bg-rose-50 rounded px-2 py-1 border border-rose-100 hover:border-rose-300 cursor-pointer"
+                  onClick={() => setOpenDeleteAlert(true)}
+                >
+                  <LuTrash2 className="text-base"> Delete </LuTrash2>
                 </button>
               )}
             </div>
             <div className="mt-4">
-              <label className="text-xs font-medium text-slate-600">Task Title</label>
+              <label className="text-xs font-medium text-slate-600">
+                Task Title
+              </label>
               <input
                 placeholder="Create App UI"
                 className="form-input"
@@ -142,16 +220,16 @@ const CreateTask = () => {
             <div className="mt-3">
               <label className="text-xs font-medium text-slate-600">
                 Description
-                </label>
+              </label>
 
               <textarea
-              placeholder="Describe task"
-              className="form-input"
-              rows={4}
-              value={taskData.description}
-              onChange={({target}) =>
-              handleValueChange("description", target.value)
-              } 
+                placeholder="Describe task"
+                className="form-input"
+                rows={4}
+                value={taskData.description}
+                onChange={({ target }) =>
+                  handleValueChange("description", target.value)
+                }
               />
             </div>
             <div className="grid grid-cols-12 gap-4 mt-2">
@@ -161,10 +239,10 @@ const CreateTask = () => {
                 </label>
 
                 <SelectDropdown
-                options={PRIORITY_DATA}
-                value={taskData.priority}
-                onChange={(value) => handleValueChange ("priority", value)}
-                placeholder="Select Priority"
+                  options={PRIORITY_DATA}
+                  value={taskData.priority}
+                  onChange={(value) => handleValueChange("priority", value)}
+                  placeholder="Select Priority"
                 />
               </div>
 
@@ -174,13 +252,13 @@ const CreateTask = () => {
                 </label>
 
                 <input
-                placeholder="Create App UI"
-                className="form-input"
-                value={taskData.dueDate}
-                onChange={({ target }) =>
-                 handleValueChange("dueDate", target.value)
-                }
-                type="date"
+                  placeholder="Create App UI"
+                  className="form-input"
+                  value={taskData.dueDate}
+                  onChange={({ target }) =>
+                    handleValueChange("dueDate", target.value)
+                  }
+                  type="date"
                 />
               </div>
               <div className="col-span-12 md:col-span-3">
@@ -188,11 +266,11 @@ const CreateTask = () => {
                   Assign To
                 </label>
 
-                <SelectUsers 
-                selectedUsers={taskData.assignedTo}
-                setSelectedUsers={(value) => {
-                  handleValueChange("assignedTo", value)
-                }}
+                <SelectUsers
+                  selectedUsers={taskData.assignedTo}
+                  setSelectedUsers={(value) => {
+                    handleValueChange("assignedTo", value);
+                  }}
                 />
               </div>
             </div>
@@ -202,38 +280,50 @@ const CreateTask = () => {
                 TODO Checklist
               </label>
               <ToDoListInput
-              todoList={taskData?.todoCheckList}
-              setTodoList={(value) => 
-                handleValueChange("todoCheckList", value)
-              }
+                todoList={taskData?.todoCheckList}
+                setTodoList={(value) =>
+                  handleValueChange("todoCheckList", value)
+                }
               />
             </div>
             <div className="mt-3">
-              <label className="text-xs font-medium text-slate-600">Add Attachements</label>
+              <label className="text-xs font-medium text-slate-600">
+                Add Attachements
+              </label>
 
               <AddAttachementsInput
-              attachements={taskData?.attachements}
-              setAttachements={(value) =>
-                handleValueChange("attachements", value)
-              }      
+                attachements={taskData?.attachements}
+                setAttachements={(value) =>
+                  handleValueChange("attachements", value)
+                }
               />
             </div>
             {error && (
               <p className="text-xs font-medium text-red-500 mt-5">{error}</p>
             )}
-            
+
             <div className="flex justify-end mt-7">
               <button
-              className="add-btn"
-              onClick={handleSubmit}
-              disabled={loading}
+                className="add-btn"
+                onClick={handleSubmit}
+                disabled={loading}
               >
-                {taskId ? "UPDATE TASK" : "CREATE TASK"} 
+                {taskId ? "UPDATE TASK" : "CREATE TASK"}
               </button>
             </div>
           </div>
         </div>
       </div>
+
+      <Modal
+        isOpen={openDeleteAlert}
+        onClose={() => setOpenDeleteAlert(false)}
+        title="Delete Task"
+      >
+        <DeleteAlert    
+        content="Are you sure you want to delete this task?"
+        onDelete={() => deleteTask()}></DeleteAlert>
+      </Modal>
     </DashboardLayout>
   );
 };

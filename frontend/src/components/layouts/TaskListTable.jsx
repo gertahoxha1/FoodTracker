@@ -1,7 +1,7 @@
 import React from "react";
 import moment from "moment";
 
-const TaskListTable = ({ tableData }) => {
+const TaskListTable = ({ tableData, onTaskClick }) => {
   const getStatusBadgeColor = (status) => {
     switch (status) {
       case "Completed":
@@ -41,7 +41,19 @@ const TaskListTable = ({ tableData }) => {
         <tbody>
           {tableData.map((task) => (
             <tr key={task._id} className="border-t border-gray-200">
-              <td className="my-3 mx-4 text-gray-700 text-[13px] line-clamp-1 overflow-hidden">{task.title}</td>
+              <td className="my-3 mx-4 text-gray-700 text-[13px] line-clamp-1 overflow-hidden">
+                {onTaskClick ? (
+                  <button
+                    type="button"
+                    className="text-left hover:text-primary"
+                    onClick={() => onTaskClick(task)}
+                  >
+                    {task.title}
+                  </button>
+                ) : (
+                  task.title
+                )}
+              </td>
               <td className="py-4 px-4">
                 <span
                   className={`px-2 py-1 text-xs rounded inline-block ${getStatusBadgeColor(task.status)}`}
