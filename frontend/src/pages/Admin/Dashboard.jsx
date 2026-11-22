@@ -13,6 +13,7 @@ import { LuArrowRight } from "react-icons/lu";
 import TaskListTable from "../../components/layouts/TaskListTable";
 import CustomPieChart from "../../components/charts/CustomPieChart";
 import CustomBarChart from "../../components/charts/CustomBarChart";
+import { useLocation } from "react-router-dom";
 
 const COLORS = ["#8D51FF", "#00B8DB", "#7BCE00"];
 
@@ -20,6 +21,7 @@ const Dashboard = () => {
   useUserAuth();
 
   const { user } = useContext(UserContext);
+  const location = useLocation();
 
   const navigate = useNavigate();
   const [dashboardData, setDashboardData] = useState(null);
@@ -68,9 +70,7 @@ const Dashboard = () => {
 
   useEffect(() => {
     getDashboardData();
-
-    return () => {};
-  }, []);
+  }, [location.key]);
 
   return (
     <DashboardLayout activeMenu="Dashboard">
@@ -122,7 +122,10 @@ const Dashboard = () => {
             <div className="flex items-center justify-between">
               <h5 className="font-medium">Task Distribution</h5>
             </div>
-        <CustomPieChart data={pieChartData} colors={COLORS}></CustomPieChart>
+            <CustomPieChart
+              data={pieChartData}
+              colors={COLORS}
+            ></CustomPieChart>
           </div>
         </div>
 
@@ -131,12 +134,9 @@ const Dashboard = () => {
             <div className="flex items-center justify-between">
               <h5 className="font-medium">Task Priority Levels</h5>
             </div>
-        <CustomBarChart data={barChartData}></CustomBarChart>
+            <CustomBarChart data={barChartData}></CustomBarChart>
           </div>
         </div>
-
-
-
 
         <div className="md:col-span-2">
           <div className="card">

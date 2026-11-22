@@ -6,12 +6,15 @@ import { API_PATHS } from "../../utils/apiPaths";
 import { LuFileSpreadsheet } from "react-icons/lu";
 import TaskStatusTabs from "../../components/TaskStatusTabs";
 import TaskCard from "../../components/cards/TaskCard";
+import toast from "react-hot-toast";
+import { useLocation } from "react-router-dom";
 
 const ManageTasks = () => {
   const [allTasks, setAllTasks] = useState([]);
   const [tabs, setTabs] = useState([]);
   const [filterStatus, setFilterStatus] = useState("All");
   const navigate = useNavigate();
+  const location = useLocation();
 
   const getAllTasks = async () => {
     try {
@@ -42,12 +45,28 @@ const ManageTasks = () => {
   };
 
   //download task repost
-  const handleDownloadReport = async () => {};
-
+  const handleDownloadReport = async () => {
+    try {
+      const response = await axiosInstance.get(API_PATHS.REPORTS.EXPORT_TASKS, {
+        responseType: "blob",
+      });
+      //create a url for the blob
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", "task_details.xlsx");
+      document.body.appendChild(link);
+      link.click();
+      link.parentNode.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Error downloading expense details:", error);
+      toast.error("Failed to download expense details. Please try again.");
+    }
+  };
   useEffect(() => {
-    getAllTasks(filterStatus);
-    return () => {};
-  }, [filterStatus]);
+    getAllTasks();
+  }, [filterStatus, location.key]);
 
   return (
     <DashboardLayout activeMenu="Manage Tasks">
@@ -92,7 +111,7 @@ const ManageTasks = () => {
               createdAt={item.createdAt}
               dueDate={item.dueDate}
               assignedTo={item.assignedTo?.map((item) => item.profileImageUrl)}
-              attachementCount={item.attachements?.length || 0}
+              attachmentCount={item.attachments?.length || 0}
               completedToDoCount={item.completedToDoCount || 0}
               todoCheckList={item.todoCheckList || []}
               onClick={() => {

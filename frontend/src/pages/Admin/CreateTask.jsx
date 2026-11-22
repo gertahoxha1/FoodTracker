@@ -26,7 +26,7 @@ const CreateTask = () => {
     dueDate: null,
     assignedTo: [],
     todoCheckList: [],
-    attachements: [],
+    attachments: [],
   });
 
   const [currentTask, setCurrentTask] = useState();
@@ -45,7 +45,7 @@ const CreateTask = () => {
       dueDate: null,
       assignedTo: [],
       todoCheckList: [],
-      attachements: [],
+      attachments: [],
     });
   };
 
@@ -75,31 +75,40 @@ const CreateTask = () => {
   };
 
   //update task
+
   const updateTask = async () => {
     setLoading(true);
 
     try {
       const todolist = taskData.todoCheckList?.map((item) => {
         const prevToDoCheckList = currentTask?.todoCheckList || [];
-        const matchedTask = prevToDoCheckList.find((task) => task.text == item);
+        const matchedTask = prevToDoCheckList.find(
+          (task) => task.text === item,
+        );
 
         return {
           text: item,
           completed: matchedTask ? matchedTask.completed : false,
         };
       });
-      const response = await axiosInstance.put(
-        API_PATHS.TASKS.UPDATE_TASK(taskId),
-        {
-          ...taskData,
-          dueDate: new Date(taskData.dueDate).toISOString(),
-          todoCheckList: todolist,
-        },
-      );
+
+      await axiosInstance.put(API_PATHS.TASKS.UPDATE_TASK(taskId), {
+        ...taskData,
+        dueDate: new Date(taskData.dueDate).toISOString(),
+        todoCheckList: todolist,
+      });
+
       toast.success("Task Updated Successfully");
+
+      // Navigate to dashboard after updating
+      navigate("/admin/dashboard");
     } catch (error) {
-      console.error("Error creating task:", error);
-      setLoading(false);
+      console.error(
+        "Error updating task:",
+        error.response?.data?.message || error.message,
+      );
+
+      toast.error("Failed to update task");
     } finally {
       setLoading(false);
     }
@@ -156,7 +165,7 @@ const CreateTask = () => {
           assignedTo: taskInfo?.assignedTo?.map((item) => item?._id) || [],
           todoCheckList:
             taskInfo?.todoCheckList?.map((item) => item?.text) || [],
-          attachements: taskInfo?.attachements || [],
+          attachments: taskInfo?.attachments || [],
         }));
       }
     } catch (error) {
@@ -168,6 +177,7 @@ const CreateTask = () => {
   const deleteTask = async () => {
     try {
       await axiosInstance.delete(API_PATHS.TASKS.DELETE_TASK(taskId));
+
       setOpenDeleteAlert(false);
       toast.success("Expense details deleted successfully");
       navigate("/admin/tasks");
@@ -200,7 +210,7 @@ const CreateTask = () => {
                   className="flex items-center gap-1.5 text-[13px] font-medium text-rose-500 bg-rose-50 rounded px-2 py-1 border border-rose-100 hover:border-rose-300 cursor-pointer"
                   onClick={() => setOpenDeleteAlert(true)}
                 >
-                  <LuTrash2 className="text-base"> Delete </LuTrash2>
+                  <LuTrash2 className="text-base"> </LuTrash2>Delete
                 </button>
               )}
             </div>
@@ -292,9 +302,9 @@ const CreateTask = () => {
               </label>
 
               <AddAttachementsInput
-                attachements={taskData?.attachements}
-                setAttachements={(value) =>
-                  handleValueChange("attachements", value)
+                attachments={taskData?.attachments}
+                setAttachments={(value) =>
+                  handleValueChange("attachments", value)
                 }
               />
             </div>
@@ -320,9 +330,10 @@ const CreateTask = () => {
         onClose={() => setOpenDeleteAlert(false)}
         title="Delete Task"
       >
-        <DeleteAlert    
-        content="Are you sure you want to delete this task?"
-        onDelete={() => deleteTask()}></DeleteAlert>
+        <DeleteAlert
+          content="Are you sure you want to delete this task?"
+          onDelete={() => deleteTask()}
+        ></DeleteAlert>
       </Modal>
     </DashboardLayout>
   );
