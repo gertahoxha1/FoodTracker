@@ -34,28 +34,28 @@ const ViewTaskDetails = () => {
         setTask(taskInfo);
       }
     } catch (error) {
-      console.error("Error fetching users:", error);
+      console.error("Error fetching task details:", error);
     }
   };
 
   //handle todo check
   const updateTodoChecklist = async (index) => {
-    if (!task || isUpdatingChecklist) return;
+    if (!task || isUpdatingChecklist || !task.todoCheckList?.[index]) return;
 
-    const updatedChecklist = (task.todoCheckList ?? []).map((item, itemIndex) =>
+    const previousTask = task;
+    const todoCheckList = task.todoCheckList.map((item, itemIndex) =>
       itemIndex === index ? { ...item, completed: !item.completed } : item,
     );
-    const previousTask = task;
 
-    setTask({ ...task, todoCheckList: updatedChecklist });
+    setTask({ ...task, todoCheckList });
     setIsUpdatingChecklist(true);
 
     try {
       const response = await axiosInstance.put(
         API_PATHS.TASKS.UPDATE_TODO_CHECKLIST(id),
-        { todoCheckList: updatedChecklist },
+        { todoCheckList },
       );
-      setTask(response.data?.task ?? { ...task, todoCheckList: updatedChecklist });
+      setTask(response.data?.task ?? { ...previousTask, todoCheckList });
     } catch (error) {
       setTask(previousTask);
       console.error("Error updating task checklist:", error);
@@ -66,6 +66,9 @@ const ViewTaskDetails = () => {
 
   //handle attachment link lick
   const handleLinkClick = (link) => {
+    if(!/^https?:\/\//i.test(link)){
+      link = "https://" + link
+    }
     window.open(link, "_blank");
   };
   useEffect(() => {
@@ -116,11 +119,11 @@ const ViewTaskDetails = () => {
                     Assigned To
                   </label>
                   <AvatarGroup
-                  avatars={
-                    task?.assignedTo?.map((item) => item?.profileImageUrl) ||
-                    []
-                  }
-                  maxVisible={5}
+                    avatars={
+                      task?.assignedTo?.map((item) => item?.profileImageUrl) ||
+                      []
+                    }
+                    maxVisible={5}
                   ></AvatarGroup>
                 </div>
               </div>
@@ -131,32 +134,28 @@ const ViewTaskDetails = () => {
 
                 {task?.todoCheckList?.map((item, index) => (
                   <TodoCheckList
-                  key={`todo_${index}`}
-                  text={item.text}
-                  isChecked={item?.completed}
-                  onChange={() => updateTodoChecklist(index)}
-                  disabled={isUpdatingChecklist}
+                    key={`todo_${index}`}
+                    text={item.text}
+                    isChecked={item?.completed}
+                    onChange={() => updateTodoChecklist(index)}
+                    disabled={isUpdatingChecklist}
                   />
                 ))}
               </div>
               {task?.attachments?.length > 0 && (
-                <div className="mt-4">
+                <div className="mt-2">
                   <label className="text-xs font-medium text-slate-500">
                     Attachments
                   </label>
-                  <div className="mt-2 space-y-2">
-                    {task.attachments.map((link, index) => (
-                      <button
-                        key={`${link}-${index}`}
-                        type="button"
-                        className="flex items-center gap-2 text-sm text-primary hover:underline"
-                        onClick={() => handleLinkClick(link)}
-                      >
-                        <LuSquareArrowOutUpRight className="text-base" />
-                        {link}
-                      </button>
-                    ))}
-                  </div>
+
+                  {task?.attachments?.map((link, index) => (
+                    <Attachment
+                      key={`link_${index}`}
+                      link={link}
+                      index={index}
+                      onClick={() => handleLinkClick(link)}
+                    ></Attachment>
+                  ))}
                 </div>
               )}
             </div>
@@ -180,15 +179,32 @@ const InfoBox = ({ label, value }) => {
   );
 };
 
-const TodoCheckList = ({text, isChecked, onChange, disabled}) => {
-  return <div className="flex items-center gap-3 p-3">
-    <input
-    type="checkbox"
-    checked={isChecked}
-    onChange={onChange}
-    disabled={disabled}
-    className="w-4 h-4 text-primary bg-gray-100 border-gray-300 rounded-sm outline-none cursor-pointer"
-    />
-    <p className="text-[13px] text-gray-800">{text}</p>
-  </div>
-}
+const TodoCheckList = ({ text, isChecked, onChange, disabled }) => {
+  return (
+    <div className="flex items-center gap-3 p-3">
+      <input
+        type="checkbox"
+        checked={isChecked}
+        onChange={onChange}
+        disabled={disabled}
+        className="w-4 h-4 text-primary bg-gray-100 border-gray-300 rounded-sm outline-none cursor-pointer"
+      />
+      <p className="text-[13px] text-gray-800">{text}</p>
+    </div>
+  );
+};
+
+const Attachment = ({ link, onClick, index }) => {
+  return (
+    <div className="flex justify-between bg-gray-50 border border-gray-100 px-3 py-2 rounded-md mb-3 mt-2 cursor-pointer" onClick={onClick}>
+      <div className="flex-1 flex items-center gap-3">
+        <span className="text-xs text-gray-400 font-semibold mr-2">
+          {index < 9 ? `0${index + 1}` : index + 1}</span>
+
+        <p className="text-xs text-black">{link}</p>
+      </div>
+
+      <LuSquareArrowOutUpRight className="text-gray-400" />
+    </div>
+  );
+};
