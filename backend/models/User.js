@@ -22,6 +22,7 @@ const UserSchema = new mongoose.Schema(
             type: String,
             enum:  ["admin", "member"], default: "member"
         },
+        favoriteRecipes: [{ type: mongoose.Schema.Types.ObjectId, ref: "Recipe" }],
     },
     {timestamps: true}
 )

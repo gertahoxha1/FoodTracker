@@ -27,10 +27,20 @@ export const API_PATHS = {
   },
 
   FOOD_ITEMS: {
+    DASHBOARD_SUMMARY: "/api/food-items/dashboard-summary",
     GET_ALL: "/api/food-items",
     CREATE: "/api/food-items",
     UPDATE: (itemId) => `/api/food-items/${itemId}`,
     DELETE: (itemId) => `/api/food-items/${itemId}`,
+  },
+
+  RECIPES: {
+    GET_ALL: "/api/recipes",
+    GET_BY_ID: (recipeId) => `/api/recipes/${recipeId}`,
+    CREATE: "/api/recipes",
+    UPDATE: (recipeId) => `/api/recipes/${recipeId}`,
+    DELETE: (recipeId) => `/api/recipes/${recipeId}`,
+    SET_FAVORITE: (recipeId) => `/api/recipes/${recipeId}/favorite`,
   },
 
   REPORTS: {

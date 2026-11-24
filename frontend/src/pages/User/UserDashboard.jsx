@@ -25,6 +25,7 @@ const UserDashboard = () => {
 
   const navigate = useNavigate();
   const [dashboardData, setDashboardData] = useState(null);
+  const [foodSummary, setFoodSummary] = useState(null);
   const [pieChartData, setPieChartData] = useState([]);
   const [barChartData, setBarChartData] = useState([]);
 
@@ -64,12 +65,22 @@ const UserDashboard = () => {
     }
   };
 
+  const getFoodSummary = async () => {
+    try {
+      const response = await axiosInstance.get(API_PATHS.FOOD_ITEMS.DASHBOARD_SUMMARY);
+      setFoodSummary(response.data);
+    } catch (error) {
+      console.error("Error fetching food inventory summary:", error);
+    }
+  };
+
   const onSeeMore = () => {
-    navigate("/admin/tasks");
+    navigate("/user/tasks");
   };
 
   useEffect(() => {
     getDashboardData();
+    getFoodSummary();
   }, [location.key]);
 
   return (
@@ -115,6 +126,38 @@ const UserDashboard = () => {
           />
         </div>
       </div>
+
+      <section className="card mb-5">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="text-lg font-medium">Your food</h3>
+            <p className="text-sm text-gray-500">Use these reminders to plan meals and reduce waste.</p>
+          </div>
+          <button className="card-btn self-start sm:self-auto" onClick={() => navigate("/user/inventory")}>
+            View inventory <LuArrowRight className="text-base" />
+          </button>
+        </div>
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <InfoCard label="Food products" value={addThousandsSeperator(foodSummary?.totalFoodProducts || 0)} color="bg-primary" />
+          <InfoCard label="Expiring in 7 days" value={addThousandsSeperator(foodSummary?.expiringSoonCount || 0)} color="bg-amber-500" />
+          <InfoCard label="Expired products" value={addThousandsSeperator(foodSummary?.expiredCount || 0)} color="bg-rose-500" />
+        </div>
+        <div className="mt-5">
+          <h4 className="text-sm font-medium text-gray-800">Coming up soon</h4>
+          {foodSummary?.expiringSoonProducts?.length ? (
+            <ul className="mt-2 divide-y divide-gray-100">
+              {foodSummary.expiringSoonProducts.map((item) => (
+                <li key={item._id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
+                  <span className="font-medium text-gray-800">{item.name}<span className="ml-2 font-normal text-gray-500">{item.quantity} {item.unit}</span></span>
+                  <span className="text-amber-700">Expires {moment(item.expirationDate).format("MMM D")}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-sm text-gray-500">No products expiring in the next seven days.</p>
+          )}
+        </div>
+      </section>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 my-4 md:my-6">
         <div>

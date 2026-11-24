@@ -49,6 +49,35 @@ const getFoodItems = async (req, res) => {
   }
 };
 
+const getFoodDashboardSummary = async (req, res) => {
+  try {
+    const today = new Date();
+    const startOfTodayUtc = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
+    const endOfExpiringSoonUtc = new Date(startOfTodayUtc.getTime() + 7 * 86400000);
+    const owner = req.user._id;
+
+    const expiringSoonFilter = {
+      owner,
+      expirationDate: { $gte: startOfTodayUtc, $lte: endOfExpiringSoonUtc },
+    };
+    const [totalFoodProducts, expiredCount, expiringSoonCount, expiringSoonProducts] = await Promise.all([
+      FoodItem.countDocuments({ owner }),
+      FoodItem.countDocuments({ owner, expirationDate: { $lt: startOfTodayUtc } }),
+      FoodItem.countDocuments(expiringSoonFilter),
+      FoodItem.find(expiringSoonFilter).sort({ expirationDate: 1, name: 1 }).limit(8),
+    ]);
+
+    res.json({
+      totalFoodProducts,
+      expiredCount,
+      expiringSoonCount,
+      expiringSoonProducts: expiringSoonProducts.map(serializeFoodItem),
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Could not load food dashboard summary", error: error.message });
+  }
+};
+
 const createFoodItem = async (req, res) => {
   try {
     const item = await FoodItem.create({ ...req.body, owner: req.user._id });
@@ -82,4 +111,10 @@ const deleteFoodItem = async (req, res) => {
   }
 };
 
-module.exports = { getFoodItems, createFoodItem, updateFoodItem, deleteFoodItem };
+module.exports = {
+  getFoodItems,
+  getFoodDashboardSummary,
+  createFoodItem,
+  updateFoodItem,
+  deleteFoodItem,
+};
