@@ -26,6 +26,13 @@ export const API_PATHS = {
     UPDATE_TODO_CHECKLIST: (taskId) => `/api/tasks/${taskId}/todo`, // Update todo checklist
   },
 
+  FOOD_ITEMS: {
+    GET_ALL: "/api/food-items",
+    CREATE: "/api/food-items",
+    UPDATE: (itemId) => `/api/food-items/${itemId}`,
+    DELETE: (itemId) => `/api/food-items/${itemId}`,
+  },
+
   REPORTS: {
     EXPORT_TASKS: "/api/reports/export/tasks", // Download all tasks as an Excel
     EXPORT_USERS: "/api/reports/export/users", // Download user-task report

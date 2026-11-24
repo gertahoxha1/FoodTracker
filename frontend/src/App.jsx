@@ -16,6 +16,7 @@ import ManageUsers from "./pages/Admin/ManageUsers";
 import UserDashboard from "./pages/User/UserDashboard";
 import MyTasks from "./pages/User/MyTasks";
 import ViewTaskDetails from "./pages/User/ViewTaskDetails";
+import FoodInventory from "./pages/User/FoodInventory";
 
 import PrivateRoute from "./routes/PrivateRoute";
 import UserProvider, { UserContext } from "./context/userContext";
@@ -40,6 +41,7 @@ const App = () => {
             <Route element={<PrivateRoute allowedRoles={["member"]} />}>
               <Route path="/user/dashboard" element={<UserDashboard />} />
               <Route path="/user/tasks" element={<MyTasks />} />
+              <Route path="/user/inventory" element={<FoodInventory />} />
               <Route
                 path="/user/task-details/:id"
                 element={<ViewTaskDetails />}

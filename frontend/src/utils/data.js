@@ -4,6 +4,7 @@ import {
   LuClipboardCheck,
   LuSquarePlus,
   LuLogOut,
+  LuRefrigerator,
 } from "react-icons/lu";
 
 // Admin sidebar menu
@@ -53,6 +54,12 @@ export const SIDE_MENU_USER_DATA = [
     label: "My Tasks",
     icon: LuClipboardCheck,
     path: "/user/tasks",
+  },
+  {
+    id: "03",
+    label: "Food Inventory",
+    icon: LuRefrigerator,
+    path: "/user/inventory",
   },
   {
     id: "05",

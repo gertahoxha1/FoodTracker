@@ -1,0 +1,85 @@
+const FoodItem = require("../models/FoodItem");
+
+const getExpirationStatus = (expirationDate) => {
+  const today = new Date();
+  const todayUtc = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+  const expiration = new Date(expirationDate);
+  const expirationUtc = Date.UTC(expiration.getUTCFullYear(), expiration.getUTCMonth(), expiration.getUTCDate());
+  const daysUntilExpiration = Math.round((expirationUtc - todayUtc) / 86400000);
+
+  if (daysUntilExpiration < 0) return "Expired";
+  if (daysUntilExpiration <= 7) return "Expiring Soon";
+  return "Fresh";
+};
+
+const asDateOnly = (date) => new Date(date).toISOString().slice(0, 10);
+
+const serializeFoodItem = (item) => {
+  const foodItem = item.toObject();
+  return {
+    ...foodItem,
+    purchaseDate: asDateOnly(foodItem.purchaseDate),
+    expirationDate: asDateOnly(foodItem.expirationDate),
+    expirationStatus: getExpirationStatus(foodItem.expirationDate),
+  };
+};
+
+const editableFields = [
+  "name",
+  "category",
+  "quantity",
+  "unit",
+  "purchaseDate",
+  "expirationDate",
+  "storageLocation",
+];
+
+const pickEditableFields = (body) => Object.fromEntries(
+  editableFields
+    .filter((field) => Object.hasOwn(body, field))
+    .map((field) => [field, body[field]]),
+);
+
+const getFoodItems = async (req, res) => {
+  try {
+    const items = await FoodItem.find({ owner: req.user._id }).sort({ expirationDate: 1, name: 1 });
+    res.json({ foodItems: items.map(serializeFoodItem) });
+  } catch (error) {
+    res.status(500).json({ message: "Could not load food inventory", error: error.message });
+  }
+};
+
+const createFoodItem = async (req, res) => {
+  try {
+    const item = await FoodItem.create({ ...req.body, owner: req.user._id });
+    res.status(201).json({ message: "Food item added", foodItem: serializeFoodItem(item) });
+  } catch (error) {
+    const status = error.name === "ValidationError" || error.name === "CastError" ? 400 : 500;
+    res.status(status).json({ message: "Could not add food item", error: error.message });
+  }
+};
+
+const updateFoodItem = async (req, res) => {
+  try {
+    const item = await FoodItem.findOne({ _id: req.params.id, owner: req.user._id });
+    if (!item) return res.status(404).json({ message: "Food item not found" });
+    Object.assign(item, pickEditableFields(req.body));
+    await item.save();
+    res.json({ message: "Food item updated", foodItem: serializeFoodItem(item) });
+  } catch (error) {
+    const status = error.name === "ValidationError" || error.name === "CastError" ? 400 : 500;
+    res.status(status).json({ message: "Could not update food item", error: error.message });
+  }
+};
+
+const deleteFoodItem = async (req, res) => {
+  try {
+    const item = await FoodItem.findOneAndDelete({ _id: req.params.id, owner: req.user._id });
+    if (!item) return res.status(404).json({ message: "Food item not found" });
+    res.json({ message: "Food item deleted" });
+  } catch (error) {
+    res.status(error.name === "CastError" ? 400 : 500).json({ message: "Could not delete food item", error: error.message });
+  }
+};
+
+module.exports = { getFoodItems, createFoodItem, updateFoodItem, deleteFoodItem };
