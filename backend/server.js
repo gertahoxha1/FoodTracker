@@ -10,6 +10,7 @@ const taskRoutes = require("./routes/taskRoutes")
 const reportRoutes = require("./routes/reportRoutes")
 const foodItemRoutes = require("./routes/foodItemRoutes");
 const recipeRoutes = require("./routes/recipeRoutes");
+const mealPlanRoutes = require("./routes/mealPlanRoutes");
 
 
 const app = express();
@@ -36,6 +37,7 @@ app.use("/api/tasks", taskRoutes);
 app.use("/api/reports", reportRoutes);
 app.use("/api/food-items", foodItemRoutes);
 app.use("/api/recipes", recipeRoutes);
+app.use("/api/meal-plans", mealPlanRoutes);
 
 //Start the server
 const PORT = process.env.PORT || 8000;

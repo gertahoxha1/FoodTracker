@@ -43,6 +43,13 @@ export const API_PATHS = {
     SET_FAVORITE: (recipeId) => `/api/recipes/${recipeId}/favorite`,
   },
 
+  MEAL_PLANS: {
+    GET_WEEK: "/api/meal-plans",
+    CREATE: "/api/meal-plans",
+    UPDATE: (mealPlanId) => `/api/meal-plans/${mealPlanId}`,
+    DELETE: (mealPlanId) => `/api/meal-plans/${mealPlanId}`,
+  },
+
   REPORTS: {
     EXPORT_TASKS: "/api/reports/export/tasks", // Download all tasks as an Excel
     EXPORT_USERS: "/api/reports/export/users", // Download user-task report

@@ -6,6 +6,7 @@ import {
   LuLogOut,
   LuRefrigerator,
   LuBookOpen,
+  LuCalendarDays,
 } from "react-icons/lu";
 
 // Admin sidebar menu
@@ -70,6 +71,12 @@ export const SIDE_MENU_USER_DATA = [
   },
   {
     id: "05",
+    label: "Meal Planner",
+    icon: LuCalendarDays,
+    path: "/user/meal-planner",
+  },
+  {
+    id: "06",
     label: "Logout",
     icon: LuLogOut,
     path: "logout",

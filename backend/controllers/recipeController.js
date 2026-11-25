@@ -1,4 +1,5 @@
 const Recipe = require("../models/Recipe");
+const MealPlan = require("../models/MealPlan");
 const User = require("../models/User");
 
 const editableFields = ["name", "description", "category", "ingredients", "instructions", "prepTimeMinutes", "servings"];
@@ -77,8 +78,12 @@ const updateRecipe = async (req, res) => {
 
 const deleteRecipe = async (req, res) => {
   try {
-    const recipe = await Recipe.findOneAndDelete({ _id: req.params.id, createdBy: req.user._id });
+    const recipe = await Recipe.findOne({ _id: req.params.id, createdBy: req.user._id });
     if (!recipe) return res.status(404).json({ message: "Recipe not found or you cannot delete it" });
+    if (await MealPlan.exists({ recipe: recipe._id })) {
+      return res.status(409).json({ message: "Remove this recipe from meal plans before deleting it" });
+    }
+    await recipe.deleteOne();
     await User.updateMany({ favoriteRecipes: recipe._id }, { $pull: { favoriteRecipes: recipe._id } });
     res.json({ message: "Recipe deleted" });
   } catch (error) {
