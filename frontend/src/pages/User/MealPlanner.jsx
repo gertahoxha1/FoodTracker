@@ -118,6 +118,9 @@ const MealPlanner = () => {
   };
 
   const todayKey = dateKey(new Date());
+  const matchingRecipes = editor
+    ? recipes.filter((recipe) => recipe.category === editor.mealType)
+    : [];
 
   return (
     <DashboardLayout activeMenu="Meal Planner">
@@ -190,17 +193,17 @@ const MealPlanner = () => {
       <Modal isOpen={Boolean(editor)} onClose={() => setEditor(null)} title={editor ? `${editor.mealPlan ? "Edit" : "Plan"} ${editor.mealType}` : "Plan a meal"}>
         {editor && <form onSubmit={saveMeal} className="space-y-4">
           <p className="text-sm text-gray-500">{new Date(`${editor.date}T00:00:00`).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</p>
-          {recipes.length > 0 ? (
+          {matchingRecipes.length > 0 ? (
             <div>
               <label htmlFor="meal-recipe" className="text-xs font-medium text-slate-600">Recipe</label>
               <select id="meal-recipe" required className="form-input" value={recipeId} onChange={(event) => setRecipeId(event.target.value)}>
                 <option value="">Choose a recipe</option>
-                {recipes.map((recipe) => <option key={recipe._id} value={recipe._id}>{recipe.name}</option>)}
+                {matchingRecipes.map((recipe) => <option key={recipe._id} value={recipe._id}>{recipe.name}</option>)}
               </select>
               <Link to="/user/recipes" onClick={() => setEditor(null)} className="mt-2 inline-block text-xs font-medium text-primary hover:underline">Browse or add recipes</Link>
             </div>
           ) : (
-            <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">There are no recipes yet. <Link className="font-medium underline" to="/user/recipes">Add one first.</Link></p>
+            <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">There are no {editor.mealType.toLowerCase()} recipes yet. <Link className="font-medium underline" to="/user/recipes">Add a recipe in the {editor.mealType} category.</Link></p>
           )}
           <div>
             <label htmlFor="meal-notes" className="text-xs font-medium text-slate-600">Notes (optional)</label>

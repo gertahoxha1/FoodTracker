@@ -19,6 +19,7 @@ import ViewTaskDetails from "./pages/User/ViewTaskDetails";
 import FoodInventory from "./pages/User/FoodInventory";
 import Recipes from "./pages/User/Recipes";
 import MealPlanner from "./pages/User/MealPlanner";
+import ShoppingList from "./pages/User/ShoppingList";
 
 import PrivateRoute from "./routes/PrivateRoute";
 import UserProvider, { UserContext } from "./context/userContext";
@@ -46,6 +47,7 @@ const App = () => {
               <Route path="/user/inventory" element={<FoodInventory />} />
               <Route path="/user/recipes" element={<Recipes />} />
               <Route path="/user/meal-planner" element={<MealPlanner />} />
+              <Route path="/user/shopping-list" element={<ShoppingList />} />
               <Route
                 path="/user/task-details/:id"
                 element={<ViewTaskDetails />}

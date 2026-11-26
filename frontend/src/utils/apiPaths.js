@@ -50,6 +50,14 @@ export const API_PATHS = {
     DELETE: (mealPlanId) => `/api/meal-plans/${mealPlanId}`,
   },
 
+  SHOPPING_LIST: {
+    GET_WEEK: "/api/shopping-list",
+    ADD_ITEM: "/api/shopping-list",
+    GENERATE: "/api/shopping-list/generate",
+    UPDATE_ITEM: (itemId) => `/api/shopping-list/${itemId}`,
+    DELETE_ITEM: (itemId) => `/api/shopping-list/${itemId}`,
+  },
+
   REPORTS: {
     EXPORT_TASKS: "/api/reports/export/tasks", // Download all tasks as an Excel
     EXPORT_USERS: "/api/reports/export/users", // Download user-task report

@@ -6,7 +6,7 @@ const foodItemSchema = new mongoose.Schema(
     category: {
       type: String,
       required: true,
-      enum: ["Produce", "Dairy", "Meat & Seafood", "Bakery", "Pantry", "Frozen", "Beverages", "Other"],
+      enum: ["Produce", "Dairy", "Meat", "Seafood", "Bakery", "Pantry", "Frozen", "Beverages", "Other"],
     },
     quantity: { type: Number, required: true, min: 0.01 },
     unit: { type: String, required: true, trim: true },
