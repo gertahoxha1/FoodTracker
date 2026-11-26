@@ -48,7 +48,7 @@ const AddAttachementsInput = ({ attachments, setAttachments }) => {
             placeholder="Add File Link"
             value={option}
             onChange={({ target }) => setOption(target.value)}
-            className="w-full text-[13px] text-black outline-none bg-white py-2" 
+            className="w-full text-[13px] text-black outline-none bg-app-surface py-2" 
             />
         </div>
         <button type="button" className="card-btn text-nowrap" onClick={handleAddOption}>

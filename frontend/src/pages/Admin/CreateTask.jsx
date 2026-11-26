@@ -9,8 +9,6 @@ import moment from "moment";
 import { LuTrash2 } from "react-icons/lu";
 import SelectDropdown from "../../components/inputs/SelectDropdown";
 import SelectUsers from "../../components/inputs/SelectUsers";
-import ToDoListInput from "../../components/inputs/ToDoListInput";
-import AddAttachementsInput from "../../components/inputs/AddAttachementsInput";
 import DeleteAlert from "../../components/DeleteAlert";
 import Modal from "../../components/Modal";
 
@@ -25,11 +23,8 @@ const CreateTask = () => {
     priority: "Low",
     dueDate: null,
     assignedTo: [],
-    todoCheckList: [],
-    attachments: [],
   });
 
-  const [currentTask, setCurrentTask] = useState();
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(false);
   const [openDeleteAlert, setOpenDeleteAlert] = useState(false);
@@ -44,8 +39,6 @@ const CreateTask = () => {
       priority: "Low",
       dueDate: null,
       assignedTo: [],
-      todoCheckList: [],
-      attachments: [],
     });
   };
 
@@ -53,14 +46,9 @@ const CreateTask = () => {
   const createTask = async () => {
     setLoading(true);
     try {
-      const todolist = taskData.todoCheckList?.map((item) => ({
-        text: item,
-        completed: false,
-      }));
-      const response = await axiosInstance.post(API_PATHS.TASKS.CREATE_TASK, {
+      await axiosInstance.post(API_PATHS.TASKS.CREATE_TASK, {
         ...taskData,
         dueDate: new Date(taskData.dueDate).toISOString(),
-        todoCheckList: todolist,
       });
 
       toast.success("Task Created Successfully");
@@ -80,22 +68,9 @@ const CreateTask = () => {
     setLoading(true);
 
     try {
-      const todolist = taskData.todoCheckList?.map((item) => {
-        const prevToDoCheckList = currentTask?.todoCheckList || [];
-        const matchedTask = prevToDoCheckList.find(
-          (task) => task.text === item,
-        );
-
-        return {
-          text: item,
-          completed: matchedTask ? matchedTask.completed : false,
-        };
-      });
-
       await axiosInstance.put(API_PATHS.TASKS.UPDATE_TASK(taskId), {
         ...taskData,
         dueDate: new Date(taskData.dueDate).toISOString(),
-        todoCheckList: todolist,
       });
 
       toast.success("Task Updated Successfully");
@@ -135,10 +110,6 @@ const CreateTask = () => {
       setError("Task not assigned to any member");
       return;
     }
-    if (taskData.todoCheckList?.length === 0) {
-      setError("Add atleast one todo task");
-      return;
-    }
     if (taskId) {
       updateTask();
       return;
@@ -154,8 +125,7 @@ const CreateTask = () => {
       );
       if (response.data) {
         const taskInfo = response.data;
-        setCurrentTask(taskInfo);
-        setTaskData((prevState) => ({
+        setTaskData({
           title: taskInfo.title,
           description: taskInfo.description,
           priority: taskInfo.priority,
@@ -163,10 +133,7 @@ const CreateTask = () => {
             ? moment(taskInfo.dueDate).format("YYYY-MM-DD")
             : null,
           assignedTo: taskInfo?.assignedTo?.map((item) => item?._id) || [],
-          todoCheckList:
-            taskInfo?.todoCheckList?.map((item) => item?.text) || [],
-          attachments: taskInfo?.attachments || [],
-        }));
+        });
       }
     } catch (error) {
       console.error("Error fetching users:", error);
@@ -285,29 +252,6 @@ const CreateTask = () => {
               </div>
             </div>
 
-            <div className="mt-3">
-              <label className="text-xs font-medium text-slate-600">
-                TODO Checklist
-              </label>
-              <ToDoListInput
-                todoList={taskData?.todoCheckList}
-                setTodoList={(value) =>
-                  handleValueChange("todoCheckList", value)
-                }
-              />
-            </div>
-            <div className="mt-3">
-              <label className="text-xs font-medium text-slate-600">
-                Add Attachements
-              </label>
-
-              <AddAttachementsInput
-                attachments={taskData?.attachments}
-                setAttachments={(value) =>
-                  handleValueChange("attachments", value)
-                }
-              />
-            </div>
             {error && (
               <p className="text-xs font-medium text-red-500 mt-5">{error}</p>
             )}

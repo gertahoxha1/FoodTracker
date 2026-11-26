@@ -58,6 +58,11 @@ export const API_PATHS = {
     DELETE_ITEM: (itemId) => `/api/shopping-list/${itemId}`,
   },
 
+  FOOD_WASTE: {
+    GET_RECORDS: "/api/food-waste",
+    CREATE_RECORD: "/api/food-waste",
+  },
+
   REPORTS: {
     EXPORT_TASKS: "/api/reports/export/tasks", // Download all tasks as an Excel
     EXPORT_USERS: "/api/reports/export/users", // Download user-task report

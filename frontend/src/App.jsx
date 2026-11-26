@@ -1,10 +1,11 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect } from "react";
 import {
   BrowserRouter as Router,
   Routes,
   Route,
   Outlet,
   Navigate,
+  useLocation,
 } from "react-router-dom";
 import Dashboard from "./pages/Admin/Dashboard";
 import Login from "./pages/Auth/Login";
@@ -20,6 +21,7 @@ import FoodInventory from "./pages/User/FoodInventory";
 import Recipes from "./pages/User/Recipes";
 import MealPlanner from "./pages/User/MealPlanner";
 import ShoppingList from "./pages/User/ShoppingList";
+import FoodWaste from "./pages/User/FoodWaste";
 
 import PrivateRoute from "./routes/PrivateRoute";
 import UserProvider, { UserContext } from "./context/userContext";
@@ -30,6 +32,7 @@ const App = () => {
     <UserProvider>
       <div>
         <Router>
+          <ScrollToTop />
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<SignUp />} />
@@ -39,6 +42,11 @@ const App = () => {
               <Route path="/admin/tasks" element={<ManageTasks />} />
               <Route path="/admin/create-task" element={<CreateTask />} />
               <Route path="/admin/users" element={<ManageUsers />} />
+              <Route path="/admin/inventory" element={<FoodInventory />} />
+              <Route path="/admin/recipes" element={<Recipes />} />
+              <Route path="/admin/meal-planner" element={<MealPlanner />} />
+              <Route path="/admin/shopping-list" element={<ShoppingList />} />
+              <Route path="/admin/food-waste" element={<FoodWaste />} />
             </Route>
 
             <Route element={<PrivateRoute allowedRoles={["member"]} />}>
@@ -48,6 +56,7 @@ const App = () => {
               <Route path="/user/recipes" element={<Recipes />} />
               <Route path="/user/meal-planner" element={<MealPlanner />} />
               <Route path="/user/shopping-list" element={<ShoppingList />} />
+              <Route path="/user/food-waste" element={<FoodWaste />} />
               <Route
                 path="/user/task-details/:id"
                 element={<ViewTaskDetails />}
@@ -71,6 +80,16 @@ const App = () => {
 };
 
 export default App;
+
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [pathname]);
+
+  return null;
+};
 
 const Root = () => {
   const { user, loading } = useContext(UserContext);

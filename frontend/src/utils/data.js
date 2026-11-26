@@ -8,6 +8,7 @@ import {
   LuBookOpen,
   LuCalendarDays,
   LuShoppingCart,
+  LuTrash2,
 } from "react-icons/lu";
 
 // Admin sidebar menu
@@ -38,13 +39,43 @@ export const SIDE_MENU_DATA = [
   },
   {
     id: "05",
+    label: "Food Inventory",
+    icon: LuRefrigerator,
+    path: "/admin/inventory",
+  },
+  {
+    id: "06",
+    label: "Recipes",
+    icon: LuBookOpen,
+    path: "/admin/recipes",
+  },
+  {
+    id: "07",
+    label: "Meal Planner",
+    icon: LuCalendarDays,
+    path: "/admin/meal-planner",
+  },
+  {
+    id: "08",
+    label: "Shopping List",
+    icon: LuShoppingCart,
+    path: "/admin/shopping-list",
+  },
+  {
+    id: "09",
+    label: "Food Waste",
+    icon: LuTrash2,
+    path: "/admin/food-waste",
+  },
+  {
+    id: "10",
     label: "Logout",
     icon: LuLogOut,
     path: "logout",
   },
 ];
 
-// User sidebar menu
+// Member sidebar menu
 export const SIDE_MENU_USER_DATA = [
   {
     id: "01",
@@ -84,11 +115,18 @@ export const SIDE_MENU_USER_DATA = [
   },
   {
     id: "07",
+    label: "Food Waste",
+    icon: LuTrash2,
+    path: "/user/food-waste",
+  },
+  {
+    id: "08",
     label: "Logout",
     icon: LuLogOut,
     path: "logout",
   },
 ];
+
 
 // Task priority options
 export const PRIORITY_DATA = [

@@ -5,6 +5,9 @@
   --font-display:"Poppins", "sans-serif";
   --breakpoint-3xl:1920px;
   --color-primary: #1368EC;
+  --color-app-background: #ffffff;
+  --color-app-surface: #ffffff;
+  --color-auth-background: #FFFFE0;
 }
 
 @layer base {
@@ -12,8 +15,12 @@
     font-family: var(--font-display);
   }
   body{
-    background-color: #fcfbfc;
-    overflow-x: hidden;
+    background-color: var(--color-app-background);
+    min-height: 100vh;
+    overflow-x: clip;
+  }
+  #root {
+    min-height: 100vh;
   }
 }
 
@@ -26,7 +33,7 @@
 }
 
 .card{
-  @apply bg-white p-6 rounded-2xl shadow-md shadow-gray-100 border border-gray-200/50
+  @apply bg-app-surface p-6 rounded-2xl shadow-md shadow-gray-100 border border-gray-200/50
 }
 
 .card-btn{
@@ -34,11 +41,11 @@
 }
 
 .form-card{
-  @apply bg-white p-6 rounded-lg shadow-md shadow-gray-100 border border-gray-200/50
+  @apply bg-app-surface p-6 rounded-lg shadow-md shadow-gray-100 border border-gray-200/50
 }
 
 .form-input{
-  @apply w-full text-sm text-black outline-none bg-white border border-slate-100 px-2.5 py-3 rounded-md mt-2 placeholder:text-gray-500
+  @apply w-full text-sm text-black outline-none bg-app-surface border border-slate-100 px-2.5 py-3 rounded-md mt-2 placeholder:text-gray-500
 }
 
 .card-btn-fill{
@@ -54,5 +61,5 @@
 }
 
 .user-card{
-  @apply bg-white p-4 rounded-xl shadow-md shadow-gray-100 border border-gray-200/50
+  @apply bg-app-surface p-4 rounded-xl shadow-md shadow-gray-100 border border-gray-200/50
 }

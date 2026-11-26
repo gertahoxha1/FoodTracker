@@ -6,7 +6,7 @@ import Modal from "../../components/Modal";
 import axiosInstance from "../../utils/axiosInstance";
 import { API_PATHS } from "../../utils/apiPaths";
 
-const CATEGORIES = ["Produce", "Dairy", "Meat & Seafood", "Bakery", "Pantry", "Frozen", "Beverages", "Other"];
+const CATEGORIES = ["Produce", "Dairy", "Meat", "Seafood", "Bakery", "Pantry", "Frozen", "Beverages", "Other"];
 const localDateString = () => {
   const today = new Date();
   return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
@@ -104,7 +104,7 @@ const FoodInventory = () => {
   };
 
   const removeItem = async (item) => {
-    if (!window.confirm(`Remove ${item.name} from your inventory?`)) return;
+    if (!window.confirm(`Remove ${item.name} from the shared food inventory?`)) return;
     try {
       await axiosInstance.delete(API_PATHS.FOOD_ITEMS.DELETE(item._id));
       setItems((current) => current.filter((entry) => entry._id !== item._id));

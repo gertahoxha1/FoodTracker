@@ -2,15 +2,45 @@ const mongoose = require("mongoose");
 
 const foodItemSchema = new mongoose.Schema(
   {
-    name: { type: String, required: true, trim: true },
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
     category: {
       type: String,
       required: true,
-      enum: ["Produce", "Dairy", "Meat", "Seafood", "Bakery", "Pantry", "Frozen", "Beverages", "Other"],
+      enum: [
+        "Produce",
+        "Dairy",
+        "Meat",
+        "Seafood",
+        "Bakery",
+        "Pantry",
+        "Frozen",
+        "Beverages",
+        "Other",
+      ],
     },
-    quantity: { type: Number, required: true, min: 0.01 },
-    unit: { type: String, required: true, trim: true },
-    purchaseDate: { type: Date, required: true },
+
+    quantity: {
+      type: Number,
+      required: true,
+      min: 0.01,
+    },
+
+    unit: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    purchaseDate: {
+      type: Date,
+      required: true,
+    },
+
     expirationDate: {
       type: Date,
       required: true,
@@ -21,8 +51,12 @@ const foodItemSchema = new mongoose.Schema(
         message: "Expiration date cannot be before purchase date",
       },
     },
-    storageLocation: { type: String, required: true, trim: true },
-    owner: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
+
+    storageLocation: {
+      type: String,
+      required: true,
+      trim: true,
+    },
   },
   { timestamps: true },
 );
