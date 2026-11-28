@@ -5,7 +5,7 @@ const AuthLayout = ({ children }) => {
   return (
       <div className="flex min-h-screen bg-auth-background">
       <div className="w-screen min-h-screen md:w-[60vw] px-12 pt-8 pb-12 bg-auth-background">
-        <h2 className="text-xl font-medium text black">Food Tracker</h2>
+        <h2 className="text-xl font-medium text black"></h2>
         {children}
       </div>
 

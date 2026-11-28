@@ -7,16 +7,16 @@ const DashboardLayout = ({ children, activeMenu }) => {
   const { user } = useContext(UserContext);
 
   return (
-    <div className="">
+    <div className="min-h-screen bg-white">
       <Navbar activeMenu={activeMenu} />
 
       {user && (
-        <div className="flex ">
+        <div className="flex min-h-[calc(100vh-61px)]">
           <div className="max-[1000px]:hidden">
             <SideMenu activeMenu={activeMenu} />
           </div>
 
-          <div className="grow mx-5">{children}</div>
+          <div className="mx-auto w-full min-w-0 max-w-7xl px-3 lg:px-6">{children}</div>
         </div>
       )}
     </div>

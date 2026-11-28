@@ -31,7 +31,7 @@ const SideMenu = ({ activeMenu }) => {
     return () => {};
   }, [user]);
 
-  return <div className="w-64 h-[calc(100vh-61px)] bg-app-surface border-r border-gray-200/50 sticky top-[61px] z-20">
+  return <div className="w-64 h-[calc(100vh-61px)] bg-white border-r border-gray-100 sticky top-[61px] z-20">
       <div className="flex flex-col items-center justify-center mb-7 pt-5">
         <div className="relative">
         <img
@@ -59,7 +59,7 @@ const SideMenu = ({ activeMenu }) => {
       key={`menu_${index}`}
       className={`w-full flex items-center gap-4 text-[15px] ${
           activeMenu == item.label
-          ? "text-primary bg-linear-to-r from-blue-50/40 to-blue-100/50 border-r-3"
+          ? "text-green-700 bg-linear-to-r from-green-50 to-green-100/70 border-r-3 border-green-600"
           : ""
         } py-3 px-6 mb-3 cursor-pointer`}
         onClick={() => handleClick(item.path)}

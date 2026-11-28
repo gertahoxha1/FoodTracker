@@ -15,11 +15,11 @@ const ViewTaskDetails = () => {
   const getStatusTagColor = (status) => {
     switch (status) {
       case "In Progress":
-        return "text-cyan-500 bg-cyan-50 border border-cyan-500/10";
+        return "text-amber-700 bg-amber-50 border border-amber-100";
       case "Completed":
-        return "text-lime-500 bg-lime-50 border border-lime-500/20";
+        return "text-green-700 bg-green-50 border border-green-100";
       default:
-        return "text-violet-500 bg-violet-50 border border-violet-500/10";
+        return "text-gray-600 bg-gray-50 border border-gray-100";
     }
   };
 

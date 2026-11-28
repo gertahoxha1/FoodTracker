@@ -21,8 +21,8 @@ const AddAttachementsInput = ({ attachments, setAttachments }) => {
   return (
     <div>
       {attachments.map((item, index) => (
-        <div key={`${item}-${index}`} className="flex justify-between bg-gray-50 border-gray-100 px-3 py-2 rounded-md mb-3 mt-2">
-          <div className="flex-1 flex items-center gap-3 border border-gray-100">
+        <div key={`${item}-${index}`} className="mb-3 mt-2 flex justify-between rounded-xl border border-gray-100 bg-gray-50 px-4 py-3">
+          <div className="flex flex-1 items-center gap-3">
             <LuPaperclip className="text-gray-400" />
             <p className="text-xs text-black">{item}</p>
           </div>
@@ -40,7 +40,7 @@ const AddAttachementsInput = ({ attachments, setAttachments }) => {
       ))}
 
       <div className="flex items-center gap-5 mt-4">
-        <div className="flex-1 flex items-center gap-3 border border-gray-100 rounded-md px-3">
+        <div className="flex flex-1 items-center gap-3 rounded-xl border border-gray-200 px-3">
             <LuPaperclip className="text-gray-400"/>
 
             <input 
@@ -48,7 +48,7 @@ const AddAttachementsInput = ({ attachments, setAttachments }) => {
             placeholder="Add File Link"
             value={option}
             onChange={({ target }) => setOption(target.value)}
-            className="w-full text-[13px] text-black outline-none bg-app-surface py-2" 
+            className="w-full bg-transparent py-3 text-sm text-gray-900 outline-none" 
             />
         </div>
         <button type="button" className="card-btn text-nowrap" onClick={handleAddOption}>

@@ -159,7 +159,7 @@ const Recipes = () => {
 
   return (
     <DashboardLayout activeMenu="Recipes">
-      <main className="mx-auto max-w-6xl py-5 md:py-7">
+      <main className="mx-auto max-w-7xl px-2 py-6 md:py-8">
         <section className="card">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -278,7 +278,7 @@ const Recipes = () => {
 
       <Modal isOpen={Boolean(selectedRecipe)} onClose={() => setSelectedRecipe(null)} title={selectedRecipe?.name || "Recipe details"}>
         {selectedRecipe && <div className="space-y-5">
-          <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500"><span className="rounded-full bg-blue-50 px-3 py-1 text-primary">{selectedRecipe.category}</span><span>{selectedRecipe.prepTimeMinutes} min</span><span>{selectedRecipe.servings} servings</span></div>
+          <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500"><span className="rounded-full bg-green-50 px-3 py-1 text-green-700">{selectedRecipe.category}</span><span>{selectedRecipe.prepTimeMinutes} min</span><span>{selectedRecipe.servings} servings</span></div>
           {selectedRecipe.description && <p className="text-sm text-gray-600">{selectedRecipe.description}</p>}
           <div><h4 className="font-medium text-gray-900">Ingredients</h4><ul className="mt-2 list-inside list-disc space-y-1 text-sm text-gray-600">{selectedRecipe.ingredients.map((ingredient, index) => <li key={`${ingredient.name}-${index}`}>{ingredient.quantity} {ingredient.unit} {ingredient.name}</li>)}</ul></div>
           <div><h4 className="font-medium text-gray-900">Preparation</h4><ol className="mt-2 list-inside list-decimal space-y-2 text-sm text-gray-600">{selectedRecipe.instructions.map((step, index) => <li key={`instruction-${index}`}>{step}</li>)}</ol></div>

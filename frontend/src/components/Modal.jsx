@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { LuX, LuLeaf } from "react-icons/lu";
 
 const Modal = ({ children, isOpen, onClose, title }) => {
   useEffect(() => {
@@ -12,39 +13,38 @@ const Modal = ({ children, isOpen, onClose, title }) => {
     };
   }, [isOpen]);
 
-  if (!isOpen) return;
+  if (!isOpen) return null;
 
-  return <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain bg-black/20 bg-opacity-50 p-4">
-      <div className="relative my-auto w-full max-w-2xl">
-        <div className="relative max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-lg bg-app-surface shadow-sm dark:bg-gray-700">
-          <div className="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600 border-gray-200">
-            <h3 className="text-lg font-medium text-gray-900 dark:text-white">{title}</h3>
-            <button type="button" className="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white cursor-pointer" onClick={onClose}>
-              <svg
-                className="w-3 h-3"
-                aria-hidden="true"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 14 14"
-              >
-                <path
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
-                ></path>
-              </svg>
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain bg-gray-900/40 p-4 backdrop-blur-sm">
+      <div className="relative my-auto w-full max-w-xl">
+        <div className="relative max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-gray-100 bg-white shadow-2xl">
+          {/* Modal Header */}
+          <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4 md:px-6">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-50 text-green-600">
+                <LuLeaf size={21} />
+              </div>
+
+              <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+            </div>
+
+            <button
+              type="button"
+              aria-label="Close modal"
+              onClick={onClose}
+              className="flex h-9 w-9 items-center justify-center rounded-xl text-gray-400 transition hover:bg-green-50 hover:text-green-700"
+            >
+              <LuX size={20} />
             </button>
           </div>
 
-          <div className="p-4 md:p-5 space-y-4">
-            {children}
-            </div>
-
+          {/* Modal Content */}
+          <div className="space-y-4 p-5 md:p-6">{children}</div>
         </div>
       </div>
     </div>
+  );
 };
 
 export default Modal;

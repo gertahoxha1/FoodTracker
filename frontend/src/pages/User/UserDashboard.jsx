@@ -15,7 +15,7 @@ import CustomPieChart from "../../components/charts/CustomPieChart";
 import CustomBarChart from "../../components/charts/CustomBarChart";
 import { useLocation } from "react-router-dom";
 
-const COLORS = ["#8D51FF", "#00B8DB", "#7BCE00"];
+const COLORS = ["#16A34A", "#F59E0B", "#F43F5E"];
 
 const UserDashboard = () => {
   useUserAuth();
@@ -108,14 +108,14 @@ const UserDashboard = () => {
             value={addThousandsSeperator(
               dashboardData?.charts?.taskDistribution?.Pending || 0,
             )}
-            color="bg-violet-500"
+            color="bg-amber-500"
           />
           <InfoCard
             label="In Progress Tasks"
             value={addThousandsSeperator(
               dashboardData?.charts?.taskDistribution?.InProgress || 0,
             )}
-            color="bg-cyan-500"
+            color="bg-green-600"
           />
           <InfoCard
             label="Completed Tasks"

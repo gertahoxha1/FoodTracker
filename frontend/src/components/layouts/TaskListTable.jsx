@@ -5,11 +5,11 @@ const TaskListTable = ({ tableData, onTaskClick }) => {
   const getStatusBadgeColor = (status) => {
     switch (status) {
       case "Completed":
-        return "bg-green-100 text-green-500 border border-green-200 ";
+        return "bg-green-50 text-green-700 border border-green-100 ";
       case "Pending":
-        return "bg-purple-100 text-purple-500 border border-purple-200";
+        return "bg-gray-50 text-gray-700 border border-gray-200";
       case "In Progress":
-        return "bc-cyan-100 text-cyan-500 border border-cyan-200";
+        return "bg-amber-50 text-amber-700 border border-amber-100";
       default:
         return "bg-gray-100 text-gray-500 border border-gray-200";
     }
@@ -18,11 +18,11 @@ const TaskListTable = ({ tableData, onTaskClick }) => {
   const getPriorityBadgeColor = (priority) => {
     switch (priority) {
       case "High":
-        return "bg-red-100 text-red-500 border border-red-200";
+        return "bg-rose-50 text-rose-700 border border-rose-100";
       case "Medium":
-        return "bg-orange-100 text-orange-500 border border-orange-200";
+        return "bg-amber-50 text-amber-700 border border-amber-100";
       case "Low":
-        return "bg-green-100 text-green-500 border border-green-200";
+        return "bg-green-50 text-green-700 border border-green-100";
       default:
         return "bg-gray-100 text-gray-500 border border-gray-200";
     }

@@ -9,21 +9,21 @@ const SelectDropdown = ({ options, value, onChange, placeholder }) => {
   };
   return (
     <div className="relative w-full">
-      <button onClick={() => setIsOpen(!isOpen)} className="w-full text-sm text-black outline-none bg-app-surface border  border-slate-100 px-2.5 py-3 rounded-md mt-2 flex justify-between items-center">
+      <button type="button" onClick={() => setIsOpen(!isOpen)} className="form-input !mt-2 flex items-center justify-between">
         {value
           ? options.find((opt) => opt.value === value)?.label
           : placeholder}
         <span className="ml-2">
-          {isOpen ? <LuChevronDown classNaRotate-180me="" /> : <LuChevronDown />}
+          <LuChevronDown className={isOpen ? "rotate-180 transition-transform" : "transition-transform"} />
         </span>
       </button>
       {isOpen && (
-        <div className="absolute w-full bg-app-surface border border-slate-100 rounded-md mt-1 shadow-md z-10">
+        <div className="absolute z-10 mt-1 w-full overflow-hidden rounded-xl border border-gray-100 bg-white shadow-lg">
           {options.map((option) => (
             <div
               key={option.value}
               onClick={() => handleSelect(option.value)}
-              className="px-3 py-2 text-sm cursor-pointer hover:bg-gray-100"
+              className="cursor-pointer px-4 py-3 text-sm transition hover:bg-green-50"
             >
               {option.label}
             </div>

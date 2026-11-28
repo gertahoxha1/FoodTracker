@@ -10,7 +10,7 @@ import { API_PATHS } from "../../utils/apiPaths";
 
 const CATEGORIES = ["Produce", "Dairy", "Meat", "Seafood", "Meat & Seafood", "Bakery", "Pantry", "Frozen", "Beverages", "Other"];
 const REASONS = ["Expired", "Spoiled", "Over-prepared", "Bought too much", "Other"];
-const COLORS = ["#8D51FF", "#00B8DB", "#7BCE00", "#F59E0B", "#F43F5E", "#6366F1", "#14B8A6", "#EC4899", "#64748B", "#A3A3A3"];
+const COLORS = ["#16A34A", "#F59E0B", "#F43F5E", "#8B5CF6", "#64748B"];
 
 const localDateString = () => {
   const today = new Date();
@@ -112,7 +112,7 @@ const FoodWaste = () => {
 
   return (
     <DashboardLayout activeMenu="Food Waste">
-      <main className="mx-auto max-w-6xl py-5 md:py-7">
+      <main className="mx-auto max-w-7xl px-2 py-6 md:py-8">
         <section className="card">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -130,7 +130,7 @@ const FoodWaste = () => {
             </select>
           </div>
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl bg-slate-50 p-4"><InfoCard label="Waste records" value={statistics.totalRecords} color="bg-primary" /></div>
+            <div className="rounded-2xl border border-green-100 bg-green-50/70 p-4"><InfoCard label="Waste records" value={statistics.totalRecords} color="bg-primary" /></div>
             <div className="rounded-xl bg-amber-50 p-4"><InfoCard label="Most common reason" value={commonReason} color="bg-amber-500" /></div>
             <div className="rounded-xl bg-rose-50 p-4"><InfoCard label="Discarded quantity" value={quantitySummary} color="bg-rose-500" /></div>
           </div>

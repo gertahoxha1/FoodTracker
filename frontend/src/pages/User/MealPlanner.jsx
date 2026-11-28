@@ -124,7 +124,7 @@ const MealPlanner = () => {
 
   return (
     <DashboardLayout activeMenu="Meal Planner">
-      <main className="mx-auto max-w-7xl py-5 md:py-7">
+      <main className="mx-auto max-w-7xl px-2 py-6 md:py-8">
         <section className="card">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -135,7 +135,7 @@ const MealPlanner = () => {
               <button aria-label="Previous week" onClick={() => setWeekStart((current) => new Date(current.getFullYear(), current.getMonth(), current.getDate() - 7))} className="rounded-md p-2 text-gray-600 hover:bg-gray-100"><LuChevronLeft /></button>
               <span className="min-w-36 text-center text-sm font-medium text-gray-800">{formatWeek(days)}</span>
               <button aria-label="Next week" onClick={() => setWeekStart((current) => new Date(current.getFullYear(), current.getMonth(), current.getDate() + 7))} className="rounded-md p-2 text-gray-600 hover:bg-gray-100"><LuChevronRight /></button>
-              <button onClick={() => setWeekStart(mondayOfWeek(new Date()))} className="ml-1 rounded-md bg-blue-50 px-3 py-2 text-xs font-medium text-primary hover:bg-blue-100">Today</button>
+              <button onClick={() => setWeekStart(mondayOfWeek(new Date()))} className="ml-1 rounded-xl bg-green-50 px-3 py-2 text-xs font-medium text-green-700 hover:bg-green-100">Today</button>
             </div>
           </div>
         </section>
@@ -161,13 +161,13 @@ const MealPlanner = () => {
                       <h2 className="font-semibold text-gray-900">{date.toLocaleDateString(undefined, { weekday: "long" })}</h2>
                       <p className="text-xs text-gray-500">{date.toLocaleDateString(undefined, { month: "short", day: "numeric" })}</p>
                     </div>
-                    {isToday && <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-primary">Today</span>}
+                    {isToday && <span className="rounded-full bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700">Today</span>}
                   </div>
                   <div className="space-y-2">
                     {MEAL_TYPES.map((mealType) => {
                       const plan = plannedBySlot.get(`${key}-${mealType}`);
                       return (
-                        <button key={mealType} onClick={() => openEditor(key, mealType)} className="w-full rounded-xl border border-gray-100 p-3 text-left transition hover:border-blue-200 hover:bg-blue-50/40">
+                        <button key={mealType} onClick={() => openEditor(key, mealType)} className="w-full rounded-xl border border-gray-100 p-3 text-left transition hover:border-green-200 hover:bg-green-50/40">
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-xs font-medium uppercase tracking-wide text-gray-400">{mealType}</span>
                             {!plan && <LuPlus className="text-gray-400" />}

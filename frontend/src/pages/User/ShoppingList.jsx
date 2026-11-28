@@ -124,7 +124,7 @@ const ShoppingList = () => {
 
   return (
     <DashboardLayout activeMenu="Shopping List">
-      <main className="mx-auto max-w-6xl py-5 md:py-7">
+      <main className="mx-auto max-w-7xl px-2 py-6 md:py-8">
         <section className="card">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -135,7 +135,7 @@ const ShoppingList = () => {
               <button aria-label="Previous week" onClick={() => moveWeek(-1)} className="rounded-md p-2 text-gray-600 hover:bg-gray-100"><LuChevronLeft /></button>
               <span className="min-w-36 text-center text-sm font-medium text-gray-800">{displayWeek(weekStart)}</span>
               <button aria-label="Next week" onClick={() => moveWeek(1)} className="rounded-md p-2 text-gray-600 hover:bg-gray-100"><LuChevronRight /></button>
-              <button onClick={() => setWeekStart(mondayOfWeek(new Date()))} className="ml-1 rounded-md bg-blue-50 px-3 py-2 text-xs font-medium text-primary hover:bg-blue-100">This week</button>
+              <button onClick={() => setWeekStart(mondayOfWeek(new Date()))} className="ml-1 rounded-xl bg-green-50 px-3 py-2 text-xs font-medium text-green-700 hover:bg-green-100">This week</button>
             </div>
           </div>
 

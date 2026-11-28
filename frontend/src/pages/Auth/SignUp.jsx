@@ -8,6 +8,7 @@ import axiosInstance from "../../utils/axiosInstance";
 import { API_PATHS } from "../../utils/apiPaths";
 import { UserContext } from "../../context/userContext";
 import uploadImage from "../../utils/uploadImage";
+import { LuEye, LuEyeOff, LuLeaf } from "react-icons/lu";
 
 const SignUp = () => {
   const [profilePic, setProfilePic] = useState(null);
@@ -17,83 +18,129 @@ const SignUp = () => {
   const [adminInviteToken, setAdminInviteToken] = useState("");
 
   const [error, setError] = useState(null);
-
-  const {updateUser} = useContext(UserContext)
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  const { updateUser } = useContext(UserContext);
   const navigate = useNavigate();
- 
-  //handle signup form submit
+
   const handleSignUp = async (e) => {
     e.preventDefault();
 
-    let profileImageUrl = ''
     if (!fullName.trim()) {
-      setError("Please enter full name");
+      setError("Please enter your full name");
       return;
     }
+
     if (!validateEmail(email)) {
       setError("Please enter a valid email address");
       return;
     }
+
     if (!password) {
-      setError("Please enter the password");
+      setError("Please enter your password");
       return;
     }
-    setError("");
 
-    //signup api 
+    setError("");
+    setIsSubmitting(true);
+
+    let profileImageUrl = "";
+
     try {
-      //upload image if present
-      if(profilePic){
-        const imgUploadRes = await uploadImage(profilePic)
-        profileImageUrl = imgUploadRes.imageUrl || ""
+      // Upload profile image if selected
+      if (profilePic) {
+        const imgUploadRes = await uploadImage(profilePic);
+        profileImageUrl = imgUploadRes.imageUrl || "";
       }
+
+      // Register user
       const response = await axiosInstance.post(API_PATHS.AUTH.REGISTER, {
-        name:fullName,
-        email,
+        name: fullName.trim(),
+        email: email.trim(),
         password,
         profileImageUrl,
-        adminInviteToken
-      })
+        adminInviteToken,
+      });
 
-      const { token, role } = response.data
+      const { token, role } = response.data;
 
-      if(token){
+      if (token) {
         localStorage.setItem("token", token);
         localStorage.setItem("userRole", role);
+
         updateUser(response.data);
-        //redirect based on role
-        if( role === "admin"){
-          navigate("/admin/dashboard")
+
+        if (role === "admin") {
+          navigate("/admin/dashboard");
         } else {
-          navigate("/user/dashboard")
+          navigate("/user/dashboard");
         }
       }
     } catch (error) {
-      if(error.response && error.response.data.message){
-        setError(error.response.data.message)
-      } else{
-        setError("Something went wrong.Please try again")
-      }
-    }   
+      setError(
+        error.response?.data?.message ||
+        "Something went wrong. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <AuthLayout>
-      <div className="lg:w-[100%] h-auto md:h-full mt-10 md:mt-0 flex flex-col justify-center">
-        <h3 className="text-xl font-semibold text-black">Create an Account</h3>
-        <p className="text-xs text-slate-700 mt-[5px] mb-6">
-          Join us today by entering your details below.
-        </p>
+      <div className="w-full max-w-2xl mx-auto flex flex-col justify-center px-2 gap-2">
 
-        <form onSubmit={handleSignUp}>
-          <ProfilePhotoSelector image={profilePic} setImage={setProfilePic} />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Logo */}
+        <div className="flex items-center gap-1 mb-2">
+          <div className="bg-green-100 p-2 rounded-xl">
+            <LuLeaf className="text-green-700 text-2xl" />
+          </div>
+
+          <span className="text-xl font-bold text-gray-900">
+            Food<span className="text-green-600">Tracker</span>
+          </span>
+        </div>
+
+        {/* Heading */}
+        <div className="mb-3">
+          <p className="text-sm font-semibold text-green-600 mb-1">
+            GET STARTED
+          </p>
+
+          <h2 className="text-3xl font-bold text-gray-900">
+            Create your account
+          </h2>
+
+          <p className="text-sm text-gray-500 mt-2 leading-5">
+            Join FoodTracker and start managing your food, planning meals,
+            and reducing food waste.
+          </p>
+        </div>
+
+        {/* Sign Up Form */}
+        <form onSubmit={handleSignUp} className="space-y-3">
+
+          {/* Profile Photo */}
+          <div className="flex flex-col items-center mb-1">
+            <ProfilePhotoSelector
+              image={profilePic}
+              setImage={setProfilePic}
+            />
+
+            <p className="text-xs text-gray-400 mt-2">
+              Upload a profile picture (optional)
+            </p>
+          </div>
+
+          {/* Input Fields */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-3">
+
             <Input
               value={fullName}
               onChange={({ target }) => setFullName(target.value)}
               label="Full Name"
-              placeholder="Jane"
+              placeholder="Enter your full name"
               type="text"
             />
 
@@ -105,38 +152,66 @@ const SignUp = () => {
               type="email"
             />
 
-            <Input
-              value={password}
-              onChange={({ target }) => setPassword(target.value)}
-              label="Password"
-              placeholder="Min 8 characters"
-              type="password"
-            />
+            {/* Password */}
+            <div className="relative">
+              <Input
+                value={password}
+                onChange={({ target }) => setPassword(target.value)}
+                label="Password"
+                placeholder="Enter your password"
+                type={showPassword ? "text" : "password"}
+              />
 
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-4 top-[38px] text-gray-500 hover:text-green-600"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+              
+              </button>
+            </div>
+
+            {/* Admin Invite Token */}
             <Input
               value={adminInviteToken}
               onChange={({ target }) => setAdminInviteToken(target.value)}
               label="Admin Invite Token"
-              placeholder="6 Digit Code"
+              placeholder="Enter invite code (optional)"
               type="text"
             />
           </div>
 
-            {error && <p className="text-red-500 text-xs pb-2.5">{error}</p>}
-            <button
-              type="submit"
-              className="btn-primary disabled:cursor-not-allowed disabled:opacity-60"
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? "CREATING ACCOUNT..." : "SIGN UP"}
-            </button>
+          <p className="text-xs text-gray-400 -mt-2">
+            Leave the invite token empty if you are registering as a member.
+          </p>
 
-            <p className="text-[13px] text-slate-800 mt-3">
-              Already an account?{" "}
-              <Link className="font-medium text-primary underline" to="/login">
-                Login
-              </Link>
-            </p>
+          {/* Error Message */}
+          {error && (
+            <div className="bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg px-4 py-3">
+              {error}
+            </div>
+          )}
+
+          {/* Submit Button */}
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3.5 rounded-xl transition duration-200 shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            {isSubmitting ? "Creating account..." : "Create Account"}
+          </button>
+
+          {/* Login Link */}
+          <p className="text-center text-sm text-gray-600 pt-1">
+            Already have an account?{" "}
+            <Link
+              className="font-semibold text-green-600 hover:text-green-700"
+              to="/login"
+            >
+              Log In
+            </Link>
+          </p>
         </form>
       </div>
     </AuthLayout>

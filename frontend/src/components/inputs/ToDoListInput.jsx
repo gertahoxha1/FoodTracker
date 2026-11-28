@@ -20,7 +20,7 @@ const ToDoListInput = ({ todoList, setTodoList }) => {
   return (
     <div>
       {todoList.map((item, index) => (
-        <div key={`${item}-${index}`} className="flex justify-between bg-gray-50 border border-gray-100 px-3 py-3 rounded-md mb-3 mt-2">
+        <div key={`${item}-${index}`} className="mb-3 mt-2 flex justify-between rounded-xl border border-gray-100 bg-gray-50 px-4 py-3">
           <p className="text-xs text-black">
             <span className="text-xs text-gray-400 font-semibold mr-2">{index < 9 ? `0${index + 1}` : index + 1}</span>
             {item}
@@ -43,7 +43,7 @@ const ToDoListInput = ({ todoList, setTodoList }) => {
         placeholder="Enter Task"
         value={option}
         onChange={({ target }) => setOption(target.value)}
-        className="w-full text-[13px] text-black outline-none bg-app-surface border border-gray-100 px-3 py-2 rounded-md"
+        className="form-input !mt-0"
         />
 
         <button type="button" className="card-btn text-nowrap" onClick={handleAddOption}>

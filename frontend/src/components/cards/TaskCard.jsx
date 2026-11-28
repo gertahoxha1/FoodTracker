@@ -21,11 +21,11 @@ const TaskCard = ({
   const getStatusTagColor = () => {
     switch (status) {
       case "In Progress":
-        return "text-cyan-500 bg-cyan-50 border border-cyan-500/10";
+        return "text-amber-700 bg-amber-50 border border-amber-100";
       case "Completed":
-        return "text-lime-500 bg-lime-50 border border-lime-500/20";
+        return "text-green-700 bg-green-50 border border-green-100";
       default:
-        return "text-violet-500 bg-violet-50 border-violet-500/10";
+        return "text-gray-600 bg-gray-50 border border-gray-100";
     }
   };
 
@@ -47,7 +47,7 @@ const TaskCard = ({
       : progress ?? 0;
 
   return (
-    <div className="bg-app-surface rounded-xl py-4 shadow-md shadow-gray-100 border border-gray-200/50 cursor-pointer" onClick={onClick}>
+    <div className="bg-white rounded-2xl py-5 shadow-sm border border-gray-100 cursor-pointer transition hover:-translate-y-0.5 hover:shadow-md" onClick={onClick}>
       <div className="flex items-end gap-3 px-4">
         <div
           className={`text-[11px] font-medium ${getStatusTagColor()} px-4 py-0.5 rounded`}
@@ -62,10 +62,10 @@ const TaskCard = ({
       </div>
       <div className={`px-4 border-l-[3px] ${
         status === "In Progress"
-        ? "border-cyan-500"
+        ? "border-amber-500"
         : status === "Completed"
         ? "border-indigo-500"
-        : "border-violet-500"
+        : "border-green-500"
       }`}>
         <p className="text-sm font-medium text-gray-800 mt-4 line-clamp-2">
             {title}
@@ -100,7 +100,7 @@ const TaskCard = ({
         <div className="flex items-center justify-between mt-3">
              <AvatarGroup avatars={assignedTo || []} />
              {attachmentCount > 0 && (
-                <div className="flex items-center gap-2 bg-blue-50 px-2.5 py-1.5 rounded-lg">
+                <div className="flex items-center gap-2 bg-green-50 px-2.5 py-1.5 rounded-lg">
                     <LuPaperclip className="text-primary"/>{" "}
                     <span className="text-xs text-gray-900">{attachmentCount}</span>
                 </div>

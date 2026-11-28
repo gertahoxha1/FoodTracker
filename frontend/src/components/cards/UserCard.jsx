@@ -43,11 +43,11 @@ const StatCard = ({ label, count, status }) => {
   const getStatusTagColor = () => {
     switch (status) {
       case "In Progress":
-        return "text-cyan-500 bg-gray-50";
+        return "text-amber-700 bg-amber-50";
       case "Completed":
-        return "text-indigo-500 bg-gray-50";
+        return "text-green-700 bg-green-50";
       default:
-        return "text-violet-500 bg-gray-50";
+        return "text-gray-700 bg-gray-50";
     }
   };
   return (
