@@ -1,6 +1,6 @@
 # FoodTracker
 
-FoodTracker is aplatform food management application built to help people organize food at home and reduce food waste. It includes a React frontend and a Node.js/Express API backed by MongoDB.
+FoodTracker is a platform food management application built to help people organize food at home and reduce food waste. It includes a React frontend and a Node.js/Express API backed by MongoDB.
 
 ## Features
 
