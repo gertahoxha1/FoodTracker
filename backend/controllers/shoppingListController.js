@@ -8,7 +8,23 @@ const parseDateOnly = (value) => {
   return date.toISOString().slice(0, 10) === value ? date : null;
 };
 
-const ingredientKey = (name, unit) => `${name.trim().toLowerCase()}::${unit.trim().toLowerCase()}`;
+const normalizeProductName = (name) => name
+  .trim()
+  .toLocaleLowerCase()
+  .normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "")
+  .replace(/[^a-z0-9 ]/g, " ")
+  .replace(/\s+/g, " ")
+  .split(" ")
+  .map((word) => {
+    if (word.length > 4 && word.endsWith("ies")) return `${word.slice(0, -3)}y`;
+    if (word.length > 4 && /(ches|shes|xes|zes|oes)$/.test(word)) return word.slice(0, -2);
+    if (word.length > 3 && word.endsWith("s") && !/(ss|us|is)$/.test(word)) return word.slice(0, -1);
+    return word;
+  })
+  .join(" ");
+
+const ingredientKey = (name, unit) => `${normalizeProductName(name)}::${unit.trim().toLocaleLowerCase()}`;
 
 const getWeekShoppingData = async (owner, weekStart) => {
   const weekEnd = new Date(weekStart.getTime() + 7 * 86400000);
@@ -18,7 +34,8 @@ const getWeekShoppingData = async (owner, weekStart) => {
   const [shoppingItems, mealPlans, inventory] = await Promise.all([
     ShoppingListItem.find({ owner, weekStart }).sort({ checked: 1, name: 1 }),
     MealPlan.find({ owner, date: { $gte: weekStart, $lt: weekEnd } }).populate("recipe", "ingredients"),
-    FoodItem.find({ owner, expirationDate: { $gte: startOfToday } }).select("name quantity unit"),
+    // FoodItem is shared inventory and does not have an owner field.
+    FoodItem.find({ expirationDate: { $gte: startOfToday } }).select("name quantity unit"),
   ]);
 
   const required = new Map();
@@ -139,7 +156,8 @@ const generateShoppingList = async (req, res) => {
     const weekEnd = new Date(weekStart.getTime() + 7 * 86400000);
     const mealPlans = await MealPlan.find({ owner, date: { $gte: weekStart, $lt: weekEnd } }).populate("recipe", "ingredients");
     const [inventory, checkedItems] = await Promise.all([
-      FoodItem.find({ owner }).select("name quantity unit expirationDate"),
+      // FoodItem is shared inventory and does not have an owner field.
+      FoodItem.find().select("name quantity unit expirationDate"),
       ShoppingListItem.find({ owner, weekStart, checked: true }).select("name quantity unit"),
     ]);
     const required = new Map();

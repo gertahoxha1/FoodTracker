@@ -116,6 +116,15 @@ const Recipes = () => {
 
   const saveRecipe = async (event) => {
     event.preventDefault();
+    if (!hasValidIngredients) {
+      toast.error("Complete each ingredient with a name, quantity, and unit.");
+      return;
+    }
+    if (!hasValidInstructions) {
+      toast.error("Complete or remove each empty preparation step.");
+      return;
+    }
+
     setSaving(true);
     const payload = {
       ...form,
@@ -126,17 +135,25 @@ const Recipes = () => {
     };
     try {
       if (editingRecipe) {
-        await axiosInstance.put(API_PATHS.RECIPES.UPDATE(editingRecipe._id), payload);
-        toast.success("Recipe updated");
+        const response = await axiosInstance.put(API_PATHS.RECIPES.UPDATE(editingRecipe._id), payload);
+        const savedRecipe = response.data?.recipe;
+        setRecipes((current) => current.map((recipe) => recipe._id === editingRecipe._id
+          ? { ...recipe, ...savedRecipe, createdBy: recipe.createdBy, isFavorite: recipe.isFavorite }
+          : recipe));
+        setSelectedRecipe(null);
       } else {
-        await axiosInstance.post(API_PATHS.RECIPES.CREATE, payload);
-        toast.success("Recipe added to the catalogue");
+        const response = await axiosInstance.post(API_PATHS.RECIPES.CREATE, payload);
+        const savedRecipe = response.data?.recipe;
+        if (savedRecipe) {
+          setRecipes((current) => [{ ...savedRecipe, isFavorite: false }, ...current.filter((recipe) => recipe._id !== savedRecipe._id)]);
+        }
+        // Clear filters that could hide a newly created, non-favourite recipe.
+        setFavoritesOnly(false);
+        setSearch("");
+        setCategory("");
       }
       setFormOpen(false);
-      const response = await axiosInstance.get(API_PATHS.RECIPES.GET_ALL, {
-        params: { search: search.trim() || undefined, category: category || undefined, favoritesOnly: favoritesOnly ? "true" : undefined },
-      });
-      setRecipes(response.data?.recipes || []);
+      toast.success(editingRecipe ? "Recipe updated" : "Recipe added to the catalogue");
     } catch (error) {
       toast.error(error.response?.data?.message || error.response?.data?.error || "Could not save recipe");
     } finally {
@@ -324,7 +341,7 @@ const Recipes = () => {
           </div>
           <div className="flex justify-end gap-2 border-t border-gray-100 pt-3">
             <button type="button" className="card-btn" onClick={() => setFormOpen(false)}>Cancel</button>
-            <button type="submit" disabled={saving || !hasValidIngredients || !hasValidInstructions} className="card-btn-fill justify-center sm:w-auto">{saving ? "Saving…" : editingRecipe ? "Save changes" : "Add recipe"}</button>
+            <button type="submit" disabled={saving} className="card-btn-fill justify-center sm:w-auto">{saving ? "Saving…" : editingRecipe ? "Save changes" : "Add recipe"}</button>
           </div>
         </form>
       </Modal>
