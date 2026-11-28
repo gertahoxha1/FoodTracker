@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import { LuBookOpen, LuClock3, LuHeart, LuPlus, LuSearch, LuTrash2, LuUsers } from "react-icons/lu";
+import { LuBookOpen, LuClock3, LuHeart, LuPlus, LuSearch, LuSparkles, LuTrash2, LuUsers } from "react-icons/lu";
 import toast from "react-hot-toast";
 import DashboardLayout from "../../components/layouts/DashboardLayout";
 import Modal from "../../components/Modal";
@@ -30,6 +30,24 @@ const Recipes = () => {
   const [form, setForm] = useState(EMPTY_RECIPE);
   const [saving, setSaving] = useState(false);
   const [selectedRecipe, setSelectedRecipe] = useState(null);
+  const [recommendations, setRecommendations] = useState([]);
+  const [recommendationsOpen, setRecommendationsOpen] = useState(false);
+  const [recommendationsLoading, setRecommendationsLoading] = useState(false);
+  const [aiEnabled, setAiEnabled] = useState(false);
+
+  const getRecommendations = async () => {
+    setRecommendationsOpen(true);
+    setRecommendationsLoading(true);
+    try {
+      const response = await axiosInstance.post(API_PATHS.AI.RECIPE_RECOMMENDATIONS, { limit: 5 });
+      setRecommendations(response.data?.recommendations || []);
+      setAiEnabled(Boolean(response.data?.aiEnabled));
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not get recipe recommendations");
+    } finally {
+      setRecommendationsLoading(false);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -166,7 +184,10 @@ const Recipes = () => {
               <h1 className="text-xl font-semibold text-gray-900 md:text-2xl">Recipes</h1>
               <p className="mt-1 text-sm text-gray-500">Browse the catalogue, save favourites, or share a recipe.</p>
             </div>
-            <button onClick={openCreate} className="card-btn-fill justify-center sm:w-auto"><LuPlus /> Add recipe</button>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <button onClick={getRecommendations} disabled={recommendationsLoading} className="card-btn justify-center border-green-200 text-green-700 hover:bg-green-50 sm:w-auto"><LuSparkles /> {recommendationsLoading ? "Finding matches…" : "Use my inventory"}</button>
+              <button onClick={openCreate} className="card-btn-fill justify-center sm:w-auto"><LuPlus /> Add recipe</button>
+            </div>
           </div>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">
             <label className="relative grow">
@@ -182,6 +203,38 @@ const Recipes = () => {
             </button>
           </div>
         </section>
+
+        {recommendationsOpen && <section className="card mt-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="flex items-center gap-2 text-lg font-semibold text-gray-900"><LuSparkles className="text-green-600" /> Recipes for your inventory</h2>
+              <p className="mt-1 text-sm text-gray-500">Matches use your available inventory; expired products are left out.</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700">{aiEnabled ? "AI explanations" : "Inventory matching"}</span>
+              <button className="card-btn !px-3 !py-1.5" onClick={() => setRecommendationsOpen(false)}>Close</button>
+            </div>
+          </div>
+          {recommendationsLoading ? <p className="mt-5 text-sm text-gray-500">Checking your ingredients…</p> : recommendations.length === 0 ? (
+            <div className="mt-5 rounded-xl border border-dashed border-gray-200 p-5 text-center">
+              <p className="text-sm font-medium text-gray-700">No recipe matches found yet</p>
+              <p className="mt-1 text-sm text-gray-500">Add recipes and food items with at least one ingredient name in common.</p>
+            </div>
+          ) : <div className="mt-5 grid grid-cols-1 gap-3 lg:grid-cols-2">
+            {recommendations.map((item) => <article key={item.recipe._id} className="rounded-xl border border-gray-100 bg-white p-4">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div><span className="text-xs font-medium text-primary">{item.recipe.category}</span><h3 className="mt-1 font-semibold text-gray-900">{item.recipe.name}</h3></div>
+                <span className="rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-700">{item.matchPercentage}% match</span>
+              </div>
+              <p className="mt-2 text-sm text-gray-600">{item.explanation}</p>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {item.matchedIngredients.map((name) => <span key={`have-${name}`} className="rounded-full bg-green-50 px-2.5 py-1 text-xs text-green-700">Have: {name}</span>)}
+                {item.missingIngredients.map((ingredient) => <span key={`need-${ingredient.name}`} className="rounded-full bg-amber-50 px-2.5 py-1 text-xs text-amber-800">Need: {ingredient.name}</span>)}
+              </div>
+              <div className="mt-4 flex justify-end"><button className="card-btn" onClick={() => setSelectedRecipe(item.recipe)}>View recipe</button></div>
+            </article>)}
+          </div>}
+        </section>}
 
         <section className="mt-5">
           {loading ? (

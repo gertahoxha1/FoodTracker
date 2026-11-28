@@ -13,6 +13,7 @@ const recipeRoutes = require("./routes/recipeRoutes");
 const mealPlanRoutes = require("./routes/mealPlanRoutes");
 const shoppingListRoutes = require("./routes/shoppingListRoutes");
 const foodWasteRoutes = require("./routes/foodWasteRoutes");
+const aiRoutes = require("./routes/aiRoutes");
 
 
 const app = express();
@@ -42,6 +43,7 @@ app.use("/api/recipes", recipeRoutes);
 app.use("/api/meal-plans", mealPlanRoutes);
 app.use("/api/shopping-list", shoppingListRoutes);
 app.use("/api/food-waste", foodWasteRoutes);
+app.use("/api/ai", aiRoutes);
 
 //Start the server
 const PORT = process.env.PORT || 8000;

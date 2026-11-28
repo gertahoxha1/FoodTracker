@@ -63,6 +63,10 @@ export const API_PATHS = {
     CREATE_RECORD: "/api/food-waste",
   },
 
+  AI: {
+    RECIPE_RECOMMENDATIONS: "/api/ai/recipe-recommendations",
+  },
+
   REPORTS: {
     EXPORT_TASKS: "/api/reports/export/tasks", // Download all tasks as an Excel
     EXPORT_USERS: "/api/reports/export/users", // Download user-task report
