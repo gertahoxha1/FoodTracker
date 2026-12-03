@@ -9,6 +9,7 @@ import moment from "moment";
 import { LuTrash2 } from "react-icons/lu";
 import SelectDropdown from "../../components/inputs/SelectDropdown";
 import SelectUsers from "../../components/inputs/SelectUsers";
+import ToDoListInput from "../../components/inputs/ToDoListInput";
 import DeleteAlert from "../../components/DeleteAlert";
 import Modal from "../../components/Modal";
 
@@ -23,6 +24,7 @@ const CreateTask = () => {
     priority: "Low",
     dueDate: null,
     assignedTo: [],
+    todoCheckList: [],
   });
 
   const [error, setError] = useState(false);
@@ -39,6 +41,7 @@ const CreateTask = () => {
       priority: "Low",
       dueDate: null,
       assignedTo: [],
+      todoCheckList: [],
     });
   };
 
@@ -49,6 +52,9 @@ const CreateTask = () => {
       await axiosInstance.post(API_PATHS.TASKS.CREATE_TASK, {
         ...taskData,
         dueDate: new Date(taskData.dueDate).toISOString(),
+        todoCheckList: taskData.todoCheckList.map((item) =>
+          typeof item === "string" ? { text: item, completed: false } : item,
+        ),
       });
 
       toast.success("Task Created Successfully");
@@ -71,6 +77,9 @@ const CreateTask = () => {
       await axiosInstance.put(API_PATHS.TASKS.UPDATE_TASK(taskId), {
         ...taskData,
         dueDate: new Date(taskData.dueDate).toISOString(),
+        todoCheckList: taskData.todoCheckList.map((item) =>
+          typeof item === "string" ? { text: item, completed: false } : item,
+        ),
       });
 
       toast.success("Task Updated Successfully");
@@ -133,6 +142,7 @@ const CreateTask = () => {
             ? moment(taskInfo.dueDate).format("YYYY-MM-DD")
             : null,
           assignedTo: taskInfo?.assignedTo?.map((item) => item?._id) || [],
+          todoCheckList: taskInfo.todoCheckList || [],
         });
       }
     } catch (error) {
@@ -208,6 +218,20 @@ const CreateTask = () => {
                   handleValueChange("description", target.value)
                 }
               />
+            </div>
+            <div className="mt-4">
+              <label className="text-xs font-medium text-slate-600">
+                Todo Checklist
+              </label>
+              <p className="mt-1 text-xs text-gray-500">
+                Add steps for the assigned member to check off as they work.
+              </p>
+              <div className="mt-3">
+                <ToDoListInput
+                  todoList={taskData.todoCheckList}
+                  setTodoList={(value) => handleValueChange("todoCheckList", value)}
+                />
+              </div>
             </div>
             <div className="grid grid-cols-12 gap-4 mt-2">
               <div className="col-span-6 md:col-span-4">

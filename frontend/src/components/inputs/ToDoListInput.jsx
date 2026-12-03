@@ -20,10 +20,11 @@ const ToDoListInput = ({ todoList, setTodoList }) => {
   return (
     <div>
       {todoList.map((item, index) => (
-        <div key={`${item}-${index}`} className="mb-3 mt-2 flex justify-between rounded-xl border border-gray-100 bg-gray-50 px-4 py-3">
+        <div key={`${typeof item === "string" ? item : item.text}-${index}`} className="mb-3 mt-2 flex justify-between rounded-xl border border-gray-100 bg-gray-50 px-4 py-3">
           <p className="text-xs text-black">
             <span className="text-xs text-gray-400 font-semibold mr-2">{index < 9 ? `0${index + 1}` : index + 1}</span>
-            {item}
+            {typeof item === "string" ? item : item.text}
+            {typeof item === "object" && item.completed && <span className="ml-2 text-green-700">(completed)</span>}
           </p>
 
           <button

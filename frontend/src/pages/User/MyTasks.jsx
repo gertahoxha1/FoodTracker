@@ -13,6 +13,7 @@ const MyTasks = () => {
   const [allTasks, setAllTasks] = useState([]);
   const [tabs, setTabs] = useState([]);
   const [filterStatus, setFilterStatus] = useState("All");
+  const [updatingChecklistTaskId, setUpdatingChecklistTaskId] = useState(null);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -42,6 +43,50 @@ const MyTasks = () => {
 
   const handleClick = (taskId) => {
     navigate(`/user/task-details/${taskId}`);
+  };
+
+  const handleToggleTodo = async (taskId, itemIndex) => {
+    if (updatingChecklistTaskId) return;
+    const currentTask = allTasks.find((task) => task._id === taskId);
+    if (!currentTask?.todoCheckList?.[itemIndex]) return;
+
+    const previousTasks = allTasks;
+    const todoCheckList = currentTask.todoCheckList.map((item, index) =>
+      index === itemIndex ? { ...item, completed: !item.completed } : item,
+    );
+    const completedToDoCount = todoCheckList.filter((item) => item.completed).length;
+    const progress = todoCheckList.length
+      ? Math.round((completedToDoCount / todoCheckList.length) * 100)
+      : 0;
+    const status = progress === 100
+      ? "Completed"
+      : progress > 0
+        ? "In Progress"
+        : "Pending";
+
+    setUpdatingChecklistTaskId(taskId);
+    setAllTasks((tasks) => tasks.map((task) => task._id === taskId
+      ? { ...task, todoCheckList, completedToDoCount, progress, status }
+      : task));
+
+    try {
+      const response = await axiosInstance.put(
+        API_PATHS.TASKS.UPDATE_TODO_CHECKLIST(taskId),
+        { todoCheckList },
+      );
+      const savedTask = response.data?.task;
+      if (savedTask) {
+        setAllTasks((tasks) => tasks.map((task) => task._id === taskId
+          ? { ...task, ...savedTask, completedToDoCount: savedTask.todoCheckList?.filter((item) => item.completed).length || 0 }
+          : task));
+      }
+      await getAllTasks();
+    } catch (error) {
+      setAllTasks(previousTasks);
+      toast.error(error.response?.data?.message || "Could not update task checklist");
+    } finally {
+      setUpdatingChecklistTaskId(null);
+    }
   };
 
   useEffect(() => {
@@ -77,6 +122,8 @@ const MyTasks = () => {
               attachmentCount={item.attachments?.length || 0}
               completedToDoCount={item.completedToDoCount || 0}
               todoCheckList={item.todoCheckList || []}
+              onToggleTodo={(itemIndex) => handleToggleTodo(item._id, itemIndex)}
+              checklistDisabled={updatingChecklistTaskId === item._id}
               onClick={() => {
                 handleClick(item._id);
               }}

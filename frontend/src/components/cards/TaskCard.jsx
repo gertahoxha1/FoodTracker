@@ -16,6 +16,8 @@ const TaskCard = ({
   attachmentCount,
   completedToDoCount,
   todoCheckList,
+  onToggleTodo,
+  checklistDisabled = false,
   onClick,
 }) => {
   const getStatusTagColor = () => {
@@ -81,6 +83,36 @@ const TaskCard = ({
         </p>
         <Progress progress={checklistProgress} status={status}/>
       </div>
+
+      {onToggleTodo && <div
+        className="mx-4 mt-4 border-t border-gray-100 pt-3"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <p className="mb-2 text-xs font-medium text-gray-500">Todo checklist</p>
+        {totalTodoCount > 0 ? (
+          <ul className="space-y-1.5">
+            {todoCheckList.map((item, index) => (
+              <li key={item._id || `${item.text}-${index}`}>
+                <label className="flex cursor-pointer items-start gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-gray-50">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(item.completed)}
+                    disabled={checklistDisabled}
+                    aria-label={`${item.completed ? "Uncheck" : "Complete"} ${item.text}`}
+                    onChange={() => onToggleTodo?.(index)}
+                    className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-green-600 disabled:cursor-wait"
+                  />
+                  <span className={item.completed ? "text-gray-400 line-through" : "text-gray-700"}>
+                    {item.text}
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="px-2 py-1 text-xs text-gray-400">No checklist items for this task.</p>
+        )}
+      </div>}
 
       <div className="px-4">
         <div className="flex items-center justify-between my-1">
