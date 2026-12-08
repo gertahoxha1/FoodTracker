@@ -48,11 +48,12 @@ const Login = () => {
 
         updateUser(response.data);
 
-        if (role === "admin") {
-          navigate("/admin/dashboard");
-        } else {
-          navigate("/user/dashboard");
-        }
+        const dashboardByRole = {
+          superadmin: "/superadmin/dashboard",
+          admin: "/admin/dashboard",
+          member: "/user/dashboard",
+        };
+        navigate(dashboardByRole[role] || "/login");
       }
     } catch (error) {
       setError(

@@ -9,7 +9,20 @@ import {
   LuCalendarDays,
   LuShoppingCart,
   LuTrash2,
+  LuShield,
+  LuChartPie,
+  LuHistory,
+  LuSettings,
 } from "react-icons/lu";
+
+export const SIDE_MENU_SUPERADMIN_DATA = [
+  { id: "01", label: "Dashboard", icon: LuLayoutDashboard, path: "/superadmin/dashboard" },
+  { id: "02", label: "Manage Admins", icon: LuShield, path: "/superadmin/admins" },
+  { id: "03", label: "System Reports", icon: LuChartPie, path: "/superadmin/reports" },
+  { id: "04", label: "Activity Logs", icon: LuHistory, path: "/superadmin/activity-logs" },
+  { id: "05", label: "System Settings", icon: LuSettings, path: "/superadmin/settings" },
+  { id: "06", label: "Logout", icon: LuLogOut, path: "logout" },
+];
 
 // Admin sidebar menu
 export const SIDE_MENU_DATA = [

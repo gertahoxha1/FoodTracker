@@ -1,6 +1,8 @@
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const { getSystemSettings } = require("../utils/systemSettings");
+const logActivity = require("../utils/activityLogger");
 
 //jwt token
 const generateToken = (userId) => {
@@ -19,13 +21,20 @@ const registerUser = async (req, res) => {
             return res.status(400).json({message:"User already exists"})
         }
 
+        const settings = await getSystemSettings();
+        if (settings.maintenanceMode) {
+            return res.status(503).json({ message: "FoodTracker is temporarily in maintenance mode" });
+        }
+
         //determine user role either admin if token is provided if not member
         let role = "member"
-        if(
-            adminInviteToken && 
-            adminInviteToken === process.env.ADMIN_INVITE_TOKEN
-        ) {
+        const hasValidAdminInvite = Boolean(adminInviteToken && adminInviteToken === process.env.ADMIN_INVITE_TOKEN);
+        if (hasValidAdminInvite && settings.allowAdminInviteRegistration) {
             role = "admin"
+        } else if (hasValidAdminInvite && !settings.allowAdminInviteRegistration) {
+            return res.status(403).json({ message: "Admin invite registration is disabled" });
+        } else if (!settings.allowMemberRegistration) {
+            return res.status(403).json({ message: "Member registration is disabled" });
         }
 
         //hash password
@@ -40,6 +49,14 @@ const registerUser = async (req, res) => {
             profileImageUrl,
             role,
         })
+        await logActivity({
+            action: `${role}.registered`,
+            targetType: role === "admin" ? "admin" : "member",
+            targetId: user._id,
+            targetName: user.name,
+            targetEmail: user.email,
+            summary: `${role === "admin" ? "Admin" : "Member"} account registered through public signup.`,
+        });
 
         //return user data w jwt
         res.status(201).json({
@@ -66,10 +83,19 @@ const loginUser = async(req, res) => {
         return res.status(400).json({message: "Invalid email or password"})
     }
 
+    if (user.isActive === false) {
+        return res.status(403).json({ message: "This account is inactive. Contact a superadmin for help." });
+    }
+
     //compare password
     const isMatch = await bcrypt.compare(password, user.password)
     if(!isMatch){
         return res.status(400).json({message: "Invalid email or password"})
+    }
+
+    const settings = await getSystemSettings();
+    if (settings.maintenanceMode && user.role !== "superadmin") {
+        return res.status(503).json({ message: "FoodTracker is temporarily in maintenance mode" });
     }
 
     //return user data w jwt

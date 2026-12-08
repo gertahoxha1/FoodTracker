@@ -1,7 +1,11 @@
 const Task = require("../models/Task");
+const logActivity = require("../utils/activityLogger");
 
 const getTasks = async (req, res) => {
   try {
+    if (!["admin", "member"].includes(req.user.role)) {
+      return res.status(403).json({ message: "Access denied" });
+    }
     const { status } = req.query;
     let filter = {};
     if (status) {
@@ -75,6 +79,10 @@ const getTaskById = async (req, res) => {
       "name email profileImageUrl",
     );
     if (!task) return res.status(404).json({ message: "Task not found" });
+    const isAssignedMember = task.assignedTo.some((assignedUser) => assignedUser._id.equals(req.user._id));
+    if (req.user.role === "member" && !isAssignedMember) {
+      return res.status(403).json({ message: "You are not assigned to this task" });
+    }
     res.json(task);
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
@@ -107,6 +115,7 @@ const createTask = async (req, res) => {
       todoCheckList,
       attachments,
     });
+    await logActivity({ actor: req.user, action: "task.created", targetType: "task", targetId: task._id, targetName: task.title, summary: `Created task: ${task.title}.` });
 
     res.status(201).json({ message: "Task created succesfully", task });
   } catch (error) {
@@ -136,6 +145,9 @@ const updateTask = async (req, res) => {
     }
 
     const updatedTask = await task.save();
+    if (req.user.role === "admin") {
+      await logActivity({ actor: req.user, action: "task.updated", targetType: "task", targetId: updatedTask._id, targetName: updatedTask.title, summary: `Updated task: ${updatedTask.title}.` });
+    }
     res.json({ message: "Task updated successfully", updatedTask });
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
@@ -147,6 +159,7 @@ const deleteTask = async (req, res) => {
     if (!task) return res.status(404).json({ message: "Task not found" });
 
     await task.deleteOne();
+    await logActivity({ actor: req.user, action: "task.deleted", targetType: "task", targetId: task._id, targetName: task.title, summary: `Deleted task: ${task.title}.` });
     res.json({ message: "Task deleted successfully" });
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
@@ -171,6 +184,9 @@ const updateTaskStatus = async (req, res) => {
       task.progress = 100;
     }
     await task.save();
+    if (req.user.role === "admin") {
+      await logActivity({ actor: req.user, action: "task.status.updated", targetType: "task", targetId: task._id, targetName: task.title, summary: `Changed status for task: ${task.title}.` });
+    }
     res.json({ message: "Task status updated", task });
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
@@ -338,7 +354,7 @@ const getUserDashboardData = async (req, res) => {
     }, {});
 
     //fetch 10 recent tasks for the logged in user
-    const recentTasks = await Task.find()
+    const recentTasks = await Task.find({ assignedTo: userId })
       .sort({ updatedAt: -1 })
       .limit(10)
       .select("title status priority dueDate createdAt updatedAt");

@@ -22,6 +22,11 @@ import Recipes from "./pages/User/Recipes";
 import MealPlanner from "./pages/User/MealPlanner";
 import ShoppingList from "./pages/User/ShoppingList";
 import FoodWaste from "./pages/User/FoodWaste";
+import SuperadminDashboard from "./pages/Superadmin/SuperadminDashboard";
+import ManageAdmins from "./pages/Superadmin/ManageAdmins";
+import SystemReports from "./pages/Superadmin/SystemReports";
+import ActivityLogs from "./pages/Superadmin/ActivityLogs";
+import SystemSettings from "./pages/Superadmin/SystemSettings";
 
 import PrivateRoute from "./routes/PrivateRoute";
 import UserProvider, { UserContext } from "./context/userContext";
@@ -36,6 +41,14 @@ const App = () => {
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<SignUp />} />
+
+            <Route element={<PrivateRoute allowedRoles={["superadmin"]} />}>
+              <Route path="/superadmin/dashboard" element={<SuperadminDashboard />} />
+              <Route path="/superadmin/admins" element={<ManageAdmins />} />
+              <Route path="/superadmin/reports" element={<SystemReports />} />
+              <Route path="/superadmin/activity-logs" element={<ActivityLogs />} />
+              <Route path="/superadmin/settings" element={<SystemSettings />} />
+            </Route>
 
             <Route element={<PrivateRoute allowedRoles={["admin"]} />}>
               <Route path="/admin/dashboard" element={<Dashboard />} />
@@ -98,9 +111,10 @@ const Root = () => {
   if (!user) {
     return <Navigate to="/login" />;
   }
-  return user.role === "admin" ? (
-    <Navigate to="/admin/dashboard" />
-  ) : (
-    <Navigate to="/user/dashboard" />
-  );
+  const dashboardByRole = {
+    superadmin: "/superadmin/dashboard",
+    admin: "/admin/dashboard",
+    member: "/user/dashboard",
+  };
+  return <Navigate to={dashboardByRole[user.role] || "/login"} replace />;
 };

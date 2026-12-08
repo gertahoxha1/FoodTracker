@@ -5,6 +5,7 @@ FoodTracker is a platform food management application built to help people organ
 ## Features
 
 - User registration, login, and role-based admin access
+- Separate superadmin dashboard for managing admin accounts
 - Food inventory with product quantities, storage locations, and expiration status
 - Recipe catalogue with search and favourites
 - Recipe suggestions based on available inventory, with optional AI-written explanations
@@ -68,6 +69,16 @@ npm run dev
 
 The API runs at `http://localhost:8000` by default. Keep this terminal open while using the app.
 
+## Promote the first Superadmin
+
+Use the backend script to promote an existing account. From the `backend` directory, run:
+
+```bash
+npm run promote:superadmin -- existing-account@example.com
+```
+
+The script asks you to type the account email again before changing anything. It updates only that account's role; the email, password, profile, and related data stay unchanged. Use an account you control. Public signup cannot create superadmin accounts.
+
 ## Configure and start the frontend
 
 Open a second terminal at the project root, then run:
@@ -85,6 +96,18 @@ The frontend API base URL is set in `frontend/src/utils/apiPaths.js` (`BASE_URL`
 ## Create an account
 
 Open the frontend URL and choose **Create Account**. New accounts are members by default. To register an admin account, enter the same `ADMIN_INVITE_TOKEN` value configured in `backend/.env` in the signup form. Keep that invite value private.
+
+Public signup cannot create superadmin accounts. Promote an existing account with the backend script above.
+
+## Superadmin API
+
+These endpoints require a Bearer token belonging to a superadmin. They only target accounts whose role is `admin`:
+
+- `GET /api/superadmin/admins` — list admin accounts
+- `POST /api/superadmin/admins` — create an admin with `{ "name": "Admin Name", "email": "admin@example.com", "password": "a-secure-password" }`
+- `PUT /api/superadmin/admins/:id` — edit `{ "name": "Updated Name", "email": "admin@example.com" }`; an optional `password` changes the password
+- `PUT /api/superadmin/admins/:id/status` — activate or deactivate with `{ "isActive": true }` or `{ "isActive": false }`
+- `DELETE /api/superadmin/admins/:id` — delete an admin account
 
 ## Project structure
 

@@ -21,6 +21,7 @@ const UserProvider = ({ children }) => {
             try{
                 const response = await axiosInstance.get(API_PATHS.AUTH.GET_PROFILE)
                 setUser(response.data)
+            if (response.data?.role) localStorage.setItem("userRole", response.data.role)
             }catch(error){
                 console.error("User not authenticated", error)
                 clearUser()
@@ -35,11 +36,13 @@ const UserProvider = ({ children }) => {
     const updateUser = (userData) => {
         setUser(userData)
         localStorage.setItem("token", userData.token)//save token
+        if (userData.role) localStorage.setItem("userRole", userData.role)
         setLoading(false)
     }
     const clearUser = () => {
         setUser(null)
         localStorage.removeItem("token")
+        localStorage.removeItem("userRole")
     }
 
     return (

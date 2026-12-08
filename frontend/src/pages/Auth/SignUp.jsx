@@ -71,11 +71,7 @@ const SignUp = () => {
 
         updateUser(response.data);
 
-        if (role === "admin") {
-          navigate("/admin/dashboard");
-        } else {
-          navigate("/user/dashboard");
-        }
+        navigate(role === "admin" ? "/admin/dashboard" : "/user/dashboard");
       }
     } catch (error) {
       setError(

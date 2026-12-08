@@ -190,7 +190,7 @@ const Recipes = () => {
 
   const hasValidIngredients = form.ingredients.every((ingredient) => ingredient.name.trim() && Number(ingredient.quantity) > 0 && ingredient.unit.trim());
   const hasValidInstructions = form.instructions.every((step) => step.trim());
-  const canEditSelected = selectedRecipe?.createdBy?._id === user?._id;
+  const canEditSelected = user?.role === "admin" || selectedRecipe?.createdBy?._id === user?._id;
 
   return (
     <DashboardLayout activeMenu="Recipes">

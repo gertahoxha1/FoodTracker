@@ -1,5 +1,5 @@
 import React, { useEffect, useContext, useState } from "react";
-import { SIDE_MENU_DATA, SIDE_MENU_USER_DATA } from "../../utils/data";
+import { SIDE_MENU_DATA, SIDE_MENU_SUPERADMIN_DATA, SIDE_MENU_USER_DATA } from "../../utils/data";
 import { UserContext } from "../../context/userContext";
 import { useNavigate } from "react-router-dom";
 
@@ -25,7 +25,11 @@ const SideMenu = ({ activeMenu }) => {
   useEffect(() => {
     if (user) {
       setSideMenu(
-        user?.role === "admin" ? SIDE_MENU_DATA : SIDE_MENU_USER_DATA,
+        user?.role === "superadmin"
+          ? SIDE_MENU_SUPERADMIN_DATA
+          : user?.role === "admin"
+            ? SIDE_MENU_DATA
+            : SIDE_MENU_USER_DATA,
       );
     }
     return () => {};
@@ -41,9 +45,9 @@ const SideMenu = ({ activeMenu }) => {
         />
       </div>
       
-      {user?.role === "admin" && (
+      {(user?.role === "admin" || user?.role === "superadmin") && (
           <div className="text-[10px] font-medium text-white bg-primary px-3 py-0.5 rounded mt-1">
-            Admin
+            {user.role === "superadmin" ? "Superadmin" : "Admin"}
             </div>
         )}
 

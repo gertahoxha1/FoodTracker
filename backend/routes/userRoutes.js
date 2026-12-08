@@ -5,6 +5,6 @@ const {getUsers, getUserById} = require("../controllers/userController")
 
 //user management routes
 router.get("/", protect,adminOnly, getUsers)
-router.get("/:id", protect, getUserById) //gets specific user by id
+router.get("/:id", protect, adminOnly, getUserById) //admin-only member detail lookup
 
 module.exports = router

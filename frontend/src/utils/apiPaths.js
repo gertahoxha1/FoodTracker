@@ -67,6 +67,19 @@ export const API_PATHS = {
     RECIPE_RECOMMENDATIONS: "/api/ai/recipe-recommendations",
   },
 
+  SUPERADMIN: {
+    GET_OVERVIEW: "/api/superadmin/overview",
+    GET_ADMINS: "/api/superadmin/admins",
+    CREATE_ADMIN: "/api/superadmin/admins",
+    UPDATE_ADMIN: (adminId) => `/api/superadmin/admins/${adminId}`,
+    UPDATE_ADMIN_STATUS: (adminId) => `/api/superadmin/admins/${adminId}/status`,
+    DELETE_ADMIN: (adminId) => `/api/superadmin/admins/${adminId}`,
+    GET_REPORTS: "/api/superadmin/reports",
+    GET_ACTIVITY_LOGS: "/api/superadmin/activity-logs",
+    GET_SETTINGS: "/api/superadmin/settings",
+    UPDATE_SETTINGS: "/api/superadmin/settings",
+  },
+
   REPORTS: {
     EXPORT_TASKS: "/api/reports/export/tasks", // Download all tasks as an Excel
     EXPORT_USERS: "/api/reports/export/users", // Download user-task report

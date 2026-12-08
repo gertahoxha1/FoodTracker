@@ -65,7 +65,9 @@ const createRecipe = async (req, res) => {
 
 const updateRecipe = async (req, res) => {
   try {
-    const recipe = await Recipe.findOne({ _id: req.params.id, createdBy: req.user._id });
+    const accessFilter = { _id: req.params.id };
+    if (req.user.role !== "admin") accessFilter.createdBy = req.user._id;
+    const recipe = await Recipe.findOne(accessFilter);
     if (!recipe) return res.status(404).json({ message: "Recipe not found or you cannot edit it" });
     Object.assign(recipe, pickEditableFields(req.body));
     await recipe.save();
@@ -78,7 +80,9 @@ const updateRecipe = async (req, res) => {
 
 const deleteRecipe = async (req, res) => {
   try {
-    const recipe = await Recipe.findOne({ _id: req.params.id, createdBy: req.user._id });
+    const accessFilter = { _id: req.params.id };
+    if (req.user.role !== "admin") accessFilter.createdBy = req.user._id;
+    const recipe = await Recipe.findOne(accessFilter);
     if (!recipe) return res.status(404).json({ message: "Recipe not found or you cannot delete it" });
     if (await MealPlan.exists({ recipe: recipe._id })) {
       return res.status(409).json({ message: "Remove this recipe from meal plans before deleting it" });

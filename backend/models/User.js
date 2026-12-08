@@ -20,8 +20,9 @@ const UserSchema = new mongoose.Schema(
         },
         role:{
             type: String,
-            enum:  ["admin", "member"], default: "member"
+            enum:  ["superadmin", "admin", "member"], default: "member"
         },
+        isActive: { type: Boolean, default: true },
         favoriteRecipes: [{ type: mongoose.Schema.Types.ObjectId, ref: "Recipe" }],
     },
     {timestamps: true}
