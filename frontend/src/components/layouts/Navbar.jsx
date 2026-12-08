@@ -23,7 +23,7 @@ const Navbar = ({ activeMenu }) => {
       <h2 className="text-lg font-bold text-gray-900">Food<span className="text-green-600">Tracker</span></h2>
 
       {openSideMenu && (
-        <div className="fixed left-0 top-[61px] bg-white shadow-lg">
+        <div className="fixed left-0 top-[61px] max-h-[calc(100dvh-61px)] overflow-y-auto overscroll-contain bg-white shadow-lg">
             <SideMenu activeMenu={activeMenu}/>
         </div>
       )}

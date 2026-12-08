@@ -19,7 +19,7 @@ const SideMenu = ({ activeMenu }) => {
   const handleLogout = () => {
     localStorage.clear();
     clearUser();
-    navigate("/login");
+    window.location.replace("/");
   };
 
   useEffect(() => {
@@ -35,7 +35,7 @@ const SideMenu = ({ activeMenu }) => {
     return () => {};
   }, [user]);
 
-  return <div className="w-64 h-[calc(100vh-61px)] bg-white border-r border-gray-100 sticky top-[61px] z-20">
+  return <div className="w-64 shrink-0 self-start min-h-[calc(100vh-61px)] bg-white border-r border-gray-100">
       <div className="flex flex-col items-center justify-center mb-7 pt-5">
         <div className="relative">
         <img

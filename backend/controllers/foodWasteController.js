@@ -52,7 +52,7 @@ const buildBreakdown = (records, field) => {
     );
 };
 
-// GET ALL FOOD WASTE RECORDS (SHARED)
+// Waste history and summaries are shared across accounts.
 const getFoodWasteRecords = async (req, res) => {
   try {
     const period = req.query.period || "month";
@@ -168,6 +168,7 @@ const createFoodWasteRecord = async (req, res) => {
       reason: req.body.reason,
       discardedAt,
       notes: req.body.notes || "",
+      owner: req.user._id,
     });
 
     if (linkedItem) {

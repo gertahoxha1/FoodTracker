@@ -1,10 +1,8 @@
-import React, { useContext, useEffect } from "react";
+import React, { useEffect } from "react";
 import {
   BrowserRouter as Router,
   Routes,
   Route,
-  Outlet,
-  Navigate,
   useLocation,
 } from "react-router-dom";
 import Dashboard from "./pages/Admin/Dashboard";
@@ -27,9 +25,10 @@ import ManageAdmins from "./pages/Superadmin/ManageAdmins";
 import SystemReports from "./pages/Superadmin/SystemReports";
 import ActivityLogs from "./pages/Superadmin/ActivityLogs";
 import SystemSettings from "./pages/Superadmin/SystemSettings";
+import Home from "./pages/Home";
 
 import PrivateRoute from "./routes/PrivateRoute";
-import UserProvider, { UserContext } from "./context/userContext";
+import UserProvider from "./context/userContext";
 import { Toaster } from "react-hot-toast";
 
 const App = () => {
@@ -76,7 +75,7 @@ const App = () => {
               />
             </Route>
 
-            <Route path="/" element={<Root />} />
+            <Route path="/" element={<Home />} />
           </Routes>
         </Router>
       </div>
@@ -104,17 +103,3 @@ const ScrollToTop = () => {
   return null;
 };
 
-const Root = () => {
-  const { user, loading } = useContext(UserContext);
-  if (loading) return <Outlet />;
-
-  if (!user) {
-    return <Navigate to="/login" />;
-  }
-  const dashboardByRole = {
-    superadmin: "/superadmin/dashboard",
-    admin: "/admin/dashboard",
-    member: "/user/dashboard",
-  };
-  return <Navigate to={dashboardByRole[user.role] || "/login"} replace />;
-};
