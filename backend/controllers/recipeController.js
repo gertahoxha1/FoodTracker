@@ -2,7 +2,7 @@ const Recipe = require("../models/Recipe");
 const MealPlan = require("../models/MealPlan");
 const User = require("../models/User");
 
-const editableFields = ["name", "description", "category", "ingredients", "instructions", "prepTimeMinutes", "servings"];
+const editableFields = ["name", "description", "imageUrl", "category", "ingredients", "instructions", "prepTimeMinutes", "servings"];
 const pickEditableFields = (body) => Object.fromEntries(
   editableFields.filter((field) => Object.hasOwn(body, field)).map((field) => [field, body[field]]),
 );

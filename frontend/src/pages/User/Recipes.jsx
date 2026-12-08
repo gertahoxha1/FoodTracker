@@ -1,16 +1,18 @@
 import { useContext, useEffect, useState } from "react";
-import { LuBookOpen, LuClock3, LuHeart, LuPlus, LuSearch, LuSparkles, LuTrash2, LuUsers } from "react-icons/lu";
+import { LuBookOpen, LuClock3, LuHeart, LuImage, LuPlus, LuSearch, LuSparkles, LuTrash2, LuUpload, LuUsers } from "react-icons/lu";
 import toast from "react-hot-toast";
 import DashboardLayout from "../../components/layouts/DashboardLayout";
 import Modal from "../../components/Modal";
 import { UserContext } from "../../context/userContext";
 import axiosInstance from "../../utils/axiosInstance";
 import { API_PATHS } from "../../utils/apiPaths";
+import uploadImage from "../../utils/uploadImage";
 
 const CATEGORIES = ["Breakfast", "Lunch", "Dinner", "Snack", "Dessert", "Other"];
 const EMPTY_RECIPE = {
   name: "",
   description: "",
+  imageUrl: "",
   category: "Other",
   prepTimeMinutes: "30",
   servings: "2",
@@ -29,6 +31,7 @@ const Recipes = () => {
   const [editingRecipe, setEditingRecipe] = useState(null);
   const [form, setForm] = useState(EMPTY_RECIPE);
   const [saving, setSaving] = useState(false);
+  const [imageUploading, setImageUploading] = useState(false);
   const [selectedRecipe, setSelectedRecipe] = useState(null);
   const [recommendations, setRecommendations] = useState([]);
   const [recommendationsOpen, setRecommendationsOpen] = useState(false);
@@ -85,6 +88,7 @@ const Recipes = () => {
     setForm({
       name: recipe.name,
       description: recipe.description || "",
+      imageUrl: recipe.imageUrl || "",
       category: recipe.category,
       prepTimeMinutes: String(recipe.prepTimeMinutes),
       servings: String(recipe.servings),
@@ -99,6 +103,22 @@ const Recipes = () => {
   };
 
   const setField = (event) => setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
+
+  const handleRecipeImage = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setImageUploading(true);
+    try {
+      const result = await uploadImage(file);
+      setForm((current) => ({ ...current, imageUrl: result.imageUrl || "" }));
+      toast.success("Recipe photo uploaded");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not upload recipe photo");
+    } finally {
+      setImageUploading(false);
+    }
+  };
 
   const updateIngredient = (index, key, value) => {
     setForm((current) => ({
@@ -265,25 +285,31 @@ const Recipes = () => {
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               {recipes.map((recipe) => (
-                <article key={recipe._id} className="card flex flex-col !p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <span className="text-xs font-medium text-primary">{recipe.category}</span>
-                      <h2 className="mt-1 text-lg font-semibold text-gray-900">{recipe.name}</h2>
+                <article key={recipe._id} className="card group relative flex flex-col overflow-hidden !bg-transparent !p-5">
+                  {recipe.imageUrl && <>
+                    <img src={recipe.imageUrl} alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover opacity-40 transition duration-500 group-hover:scale-105 group-hover:opacity-45" />
+                    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] bg-white/55" />
+                  </>}
+                  <div className="relative z-10 flex grow flex-col">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <span className="text-xs font-medium text-primary">{recipe.category}</span>
+                        <h2 className="mt-1 text-lg font-semibold text-gray-900">{recipe.name}</h2>
+                      </div>
+                      <button aria-label={recipe.isFavorite ? `Remove ${recipe.name} from favourites` : `Add ${recipe.name} to favourites`} onClick={() => toggleFavorite(recipe)} className={`rounded-full p-2 ${recipe.isFavorite ? "bg-rose-50 text-rose-600" : "bg-white/80 text-gray-400 hover:text-rose-500"}`}>
+                        <LuHeart className={recipe.isFavorite ? "fill-rose-500" : ""} />
+                      </button>
                     </div>
-                    <button aria-label={recipe.isFavorite ? `Remove ${recipe.name} from favourites` : `Add ${recipe.name} to favourites`} onClick={() => toggleFavorite(recipe)} className={`rounded-full p-2 ${recipe.isFavorite ? "bg-rose-50 text-rose-600" : "bg-gray-50 text-gray-400 hover:text-rose-500"}`}>
-                      <LuHeart className={recipe.isFavorite ? "fill-rose-500" : ""} />
-                    </button>
-                  </div>
-                  <p className="mt-2 line-clamp-2 min-h-10 text-sm text-gray-500">{recipe.description || "A recipe shared with the catalogue."}</p>
-                  <div className="mt-4 flex flex-wrap gap-4 text-xs text-gray-500">
-                    <span className="flex items-center gap-1"><LuClock3 /> {recipe.prepTimeMinutes} min</span>
-                    <span className="flex items-center gap-1"><LuUsers /> {recipe.servings} servings</span>
-                    <span>{recipe.ingredients.length} ingredients</span>
-                  </div>
-                  <div className="mt-5 flex items-center justify-between border-t border-gray-100 pt-3">
-                    <span className="text-xs text-gray-400">By {recipe.createdBy?.name || "FoodTracker user"}</span>
-                    <button className="card-btn" onClick={() => setSelectedRecipe(recipe)}>View recipe</button>
+                    <p className="mt-2 line-clamp-2 min-h-10 text-sm text-gray-600">{recipe.description || "A recipe shared with the catalogue."}</p>
+                    <div className="mt-4 flex flex-wrap gap-4 text-xs text-gray-600">
+                      <span className="flex items-center gap-1"><LuClock3 /> {recipe.prepTimeMinutes} min</span>
+                      <span className="flex items-center gap-1"><LuUsers /> {recipe.servings} servings</span>
+                      <span>{recipe.ingredients.length} ingredients</span>
+                    </div>
+                    <div className="mt-5 flex items-center justify-between border-t border-gray-200/80 pt-3">
+                      <span className="text-xs text-gray-600">By {recipe.createdBy?.name || "FoodTracker user"}</span>
+                      <button className="card-btn bg-white/90" onClick={() => setSelectedRecipe(recipe)}>View recipe</button>
+                    </div>
                   </div>
                 </article>
               ))}
@@ -302,6 +328,19 @@ const Recipes = () => {
             <div className="sm:col-span-2">
               <label htmlFor="recipe-description" className="text-xs font-medium text-slate-600">Description</label>
               <textarea id="recipe-description" name="description" maxLength={500} rows={2} className="form-input" value={form.description} onChange={setField} placeholder="A short introduction" />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="text-xs font-medium text-slate-600">Recipe photo (optional)</label>
+              {form.imageUrl && <div className="relative mt-2 h-32 overflow-hidden rounded-xl border border-gray-100">
+                <img src={form.imageUrl} alt="Recipe preview" className="h-full w-full object-cover" />
+                <button type="button" onClick={() => setForm((current) => ({ ...current, imageUrl: "" }))} className="absolute right-2 top-2 rounded-lg bg-white/90 px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm hover:text-rose-600">Remove photo</button>
+              </div>}
+              <label className={`mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-green-200 bg-green-50/50 px-4 py-3 text-sm font-medium text-green-800 transition hover:bg-green-50 ${imageUploading ? "pointer-events-none opacity-60" : ""}`}>
+                {imageUploading ? <LuImage className="animate-pulse" /> : <LuUpload />}
+                {imageUploading ? "Uploading photo…" : form.imageUrl ? "Choose a different photo" : "Upload a photo of this recipe"}
+                <input type="file" accept="image/jpeg,image/png,image/jpg" className="sr-only" disabled={imageUploading} onChange={handleRecipeImage} />
+              </label>
+              <p className="mt-1 text-xs text-gray-500">The image will appear softly faded behind the recipe card title.</p>
             </div>
             <div>
               <label htmlFor="recipe-category" className="text-xs font-medium text-slate-600">Category</label>

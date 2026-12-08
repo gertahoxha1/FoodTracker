@@ -13,6 +13,7 @@ const recipeSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 120 },
     description: { type: String, trim: true, maxlength: 500, default: "" },
+    imageUrl: { type: String, trim: true, default: "", maxlength: 2048 },
     category: {
       type: String,
       enum: ["Breakfast", "Lunch", "Dinner", "Snack", "Dessert", "Other"],
