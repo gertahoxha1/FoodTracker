@@ -54,7 +54,7 @@ const exportTasksReport = async (req, res) => {
 
 const exportUsersReport = async (req, res) => {
   try {
-    const users = await User.find().select("name email _id").lean();
+    const users = await User.find({ role: "member", isDeleted: { $ne: true } }).select("name email _id").lean();
     const userTasks = await Task.find().populate(
       "assignedTo",
       "name email _id",

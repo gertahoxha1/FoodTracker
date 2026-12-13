@@ -11,6 +11,12 @@ const {
   updateAdmin,
   setAdminActive,
   deleteAdmin,
+  getMembers,
+  createMember,
+  updateMember,
+  setMemberActive,
+  restoreMember,
+  deleteMember,
 } = require("../controllers/superadminController");
 
 const router = express.Router();
@@ -26,5 +32,11 @@ router.post("/admins", createAdmin);
 router.put("/admins/:id", updateAdmin);
 router.put("/admins/:id/status", setAdminActive);
 router.delete("/admins/:id", deleteAdmin);
+router.get("/members", getMembers);
+router.post("/members", createMember);
+router.put("/members/:id", updateMember);
+router.put("/members/:id/status", setMemberActive);
+router.put("/members/:id/restore", restoreMember);
+router.delete("/members/:id", deleteMember);
 
 module.exports = router;

@@ -11,6 +11,7 @@ export const API_PATHS = {
   USERS: {
     GET_ALL_USERS: "/api/users", // Get all users (Admin only)
     GET_USER_BY_ID: (userId) => `/api/users/${userId}`, // Get user by ID
+    DELETE_USER: (userId) => `/api/users/${userId}`, // Admin soft-delete; superadmin can restore
   },
 
   TASKS: {
@@ -74,6 +75,12 @@ export const API_PATHS = {
     UPDATE_ADMIN: (adminId) => `/api/superadmin/admins/${adminId}`,
     UPDATE_ADMIN_STATUS: (adminId) => `/api/superadmin/admins/${adminId}/status`,
     DELETE_ADMIN: (adminId) => `/api/superadmin/admins/${adminId}`,
+    GET_MEMBERS: "/api/superadmin/members",
+    CREATE_MEMBER: "/api/superadmin/members",
+    UPDATE_MEMBER: (memberId) => `/api/superadmin/members/${memberId}`,
+    UPDATE_MEMBER_STATUS: (memberId) => `/api/superadmin/members/${memberId}/status`,
+    RESTORE_MEMBER: (memberId) => `/api/superadmin/members/${memberId}/restore`,
+    DELETE_MEMBER: (memberId) => `/api/superadmin/members/${memberId}`,
     GET_REPORTS: "/api/superadmin/reports",
     GET_ACTIVITY_LOGS: "/api/superadmin/activity-logs",
     GET_SETTINGS: "/api/superadmin/settings",

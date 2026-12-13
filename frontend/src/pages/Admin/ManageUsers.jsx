@@ -12,11 +12,20 @@ const ManageUsers = () => {
   const getAllUsers = async() =>{
     try{
       const response = await axiosInstance.get(API_PATHS.USERS.GET_ALL_USERS)
-      if(response.data?.length > 0){
-        setAllUsers(response.data)
-      }
+      setAllUsers(response.data || [])
     }catch(error){
       console.error("Error fetching users:", error)
+    }
+  }
+
+  const handleDeleteMember = async (member) => {
+    if (!window.confirm(`Remove ${member.name}'s account? A superadmin can restore it later.`)) return
+    try {
+      await axiosInstance.delete(API_PATHS.USERS.DELETE_USER(member._id))
+      setAllUsers((users) => users.filter((user) => user._id !== member._id))
+      toast.success("Member account removed. A superadmin can restore it.")
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not remove member")
     }
   }
 
@@ -58,10 +67,11 @@ const ManageUsers = () => {
             Download Report
           </button>
         </div>
+        <p className="mt-2 text-xs text-gray-500">Removing a member keeps their account and food data recoverable by a superadmin.</p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
           {allUsers?.map((user) => (
-            <UserCard key={user._id} userInfo={user}/>
+            <UserCard key={user._id} userInfo={user} onDelete={() => handleDeleteMember(user)} />
           ))}
         </div>
       </div>

@@ -23,6 +23,9 @@ const UserSchema = new mongoose.Schema(
             enum:  ["superadmin", "admin", "member"], default: "member"
         },
         isActive: { type: Boolean, default: true },
+        isDeleted: { type: Boolean, default: false, index: true },
+        deletedAt: { type: Date, default: null },
+        deletedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
         favoriteRecipes: [{ type: mongoose.Schema.Types.ObjectId, ref: "Recipe" }],
     },
     {timestamps: true}

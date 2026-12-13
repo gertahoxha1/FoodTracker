@@ -1,10 +1,10 @@
 const Task = require("../models/Task");
 const User = require("../models/User");
-const bcrypt = require("bcryptjs");
+const logActivity = require("../utils/activityLogger");
 
 const getUsers = async (req, res) => {
   try {
-    const users = await User.find({ role: "member" }).select("-password");
+    const users = await User.find({ role: "member", isDeleted: { $ne: true } }).select("-password");
 
     //task count to each user
     const usersWithTaskCount = await Promise.all(
@@ -39,7 +39,7 @@ const getUsers = async (req, res) => {
 
 const getUserById = async (req, res) => {
   try {
-    const user = await User.findById(req.params.id).select("-password");
+    const user = await User.findOne({ _id: req.params.id, role: "member", isDeleted: { $ne: true } }).select("-password");
     if (!user) return res.status(404).json({ message: "User not found" });
     res.json(user);
   } catch (error) {
@@ -47,4 +47,20 @@ const getUserById = async (req, res) => {
   }
 };
 
-module.exports = { getUsers, getUserById };
+const deleteMember = async (req, res) => {
+  try {
+    const member = await User.findOneAndUpdate(
+      { _id: req.params.id, role: "member", isDeleted: { $ne: true } },
+      { $set: { isDeleted: true, isActive: false, deletedAt: new Date(), deletedBy: req.user._id } },
+      { new: true },
+    );
+    if (!member) return res.status(404).json({ message: "Member account not found" });
+    await logActivity({ actor: req.user, action: "member.deleted", targetType: "member", targetId: member._id, targetName: member.name, targetEmail: member.email, summary: `Deleted member account for ${member.name}.` });
+    res.json({ message: "Member account deleted and can be restored by a superadmin" });
+  } catch (error) {
+    const status = error.name === "CastError" ? 400 : 500;
+    res.status(status).json({ message: "Could not delete member account", error: error.message });
+  }
+};
+
+module.exports = { getUsers, getUserById, deleteMember };

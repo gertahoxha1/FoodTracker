@@ -3,10 +3,11 @@ import { LuPencil, LuPlus, LuSearch, LuShield, LuTrash2, LuUsers } from "react-i
 import toast from "react-hot-toast";
 import DashboardLayout from "../../components/layouts/DashboardLayout";
 import Modal from "../../components/Modal";
+import ProfilePictureField from "../../components/inputs/ProfilePictureField";
 import axiosInstance from "../../utils/axiosInstance";
 import { API_PATHS } from "../../utils/apiPaths";
 
-const EMPTY_FORM = { name: "", email: "", password: "" };
+const EMPTY_FORM = { name: "", email: "", password: "", profileImageUrl: "" };
 
 const ManageAdmins = () => {
   const [admins, setAdmins] = useState([]);
@@ -45,14 +46,14 @@ const ManageAdmins = () => {
 
   const openEdit = (admin) => {
     setEditingAdmin(admin);
-    setForm({ name: admin.name, email: admin.email, password: "" });
+    setForm({ name: admin.name, email: admin.email, password: "", profileImageUrl: admin.profileImageUrl || "" });
     setModalOpen(true);
   };
 
   const saveAdmin = async (event) => {
     event.preventDefault();
     setSaving(true);
-    const payload = { name: form.name.trim(), email: form.email.trim() };
+    const payload = { name: form.name.trim(), email: form.email.trim(), profileImageUrl: form.profileImageUrl || null };
     if (form.password) payload.password = form.password;
     try {
       if (editingAdmin) {
@@ -154,6 +155,7 @@ const ManageAdmins = () => {
 
       <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={editingAdmin ? "Edit admin account" : "Create admin account"}>
         <form onSubmit={saveAdmin} className="space-y-3">
+          <ProfilePictureField imageUrl={form.profileImageUrl} disabled={saving} onChange={(profileImageUrl) => setForm((current) => ({ ...current, profileImageUrl }))} />
           <div>
             <label htmlFor="admin-name" className="text-xs font-medium text-slate-600">Name</label>
             <input id="admin-name" required maxLength={120} className="form-input" value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} />

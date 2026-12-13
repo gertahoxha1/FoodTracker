@@ -86,6 +86,9 @@ const loginUser = async(req, res) => {
     if (user.isActive === false) {
         return res.status(403).json({ message: "This account is inactive. Contact a superadmin for help." });
     }
+    if (user.isDeleted === true) {
+        return res.status(403).json({ message: "This account has been deleted. Contact a superadmin for help." });
+    }
 
     //compare password
     const isMatch = await bcrypt.compare(password, user.password)

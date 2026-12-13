@@ -15,6 +15,16 @@ const emailAlreadyExists = (email, excludingId) => {
   return User.exists(query);
 };
 
+const parseProfileImage = (body) => {
+  if (!Object.hasOwn(body, "profileImageUrl")) return { present: false, value: null };
+  if (body.profileImageUrl !== null && typeof body.profileImageUrl !== "string") {
+    return { error: "profileImageUrl must be a URL string or null" };
+  }
+  const value = typeof body.profileImageUrl === "string" ? body.profileImageUrl.trim() : "";
+  if (value.length > 2048) return { error: "profileImageUrl is too long" };
+  return { present: true, value: value || null };
+};
+
 const publicAdmin = (user) => ({
   _id: user._id,
   name: user.name,
@@ -22,6 +32,18 @@ const publicAdmin = (user) => ({
   profileImageUrl: user.profileImageUrl,
   role: "admin",
   isActive: user.isActive !== false,
+  createdAt: user.createdAt,
+});
+
+const publicMember = (user) => ({
+  _id: user._id,
+  name: user.name,
+  email: user.email,
+  profileImageUrl: user.profileImageUrl,
+  role: "member",
+  isActive: user.isActive !== false && user.isDeleted !== true,
+  isDeleted: user.isDeleted === true,
+  deletedAt: user.deletedAt || null,
   createdAt: user.createdAt,
 });
 
@@ -61,6 +83,7 @@ const getRegistrationSeries = async () => {
 
 const getUserDistribution = async () => {
   const counts = await User.aggregate([
+    { $match: { isDeleted: { $ne: true } } },
     { $group: { _id: "$role", count: { $sum: 1 } } },
   ]);
   const countByRole = new Map(counts.map((entry) => [entry._id, entry.count]));
@@ -73,9 +96,9 @@ const getUserDistribution = async () => {
 
 const getApplicationStatistics = async () => {
   const [totalUsers, totalAdmins, totalMembers, totalSuperadmins, activeAdmins, inactiveAdmins, totalFoodItems, totalRecipes] = await Promise.all([
-    User.countDocuments(),
+    User.countDocuments({ isDeleted: { $ne: true } }),
     User.countDocuments({ role: "admin" }),
-    User.countDocuments({ role: "member" }),
+    User.countDocuments({ role: "member", isDeleted: { $ne: true } }),
     User.countDocuments({ role: "superadmin" }),
     User.countDocuments({ role: "admin", isActive: { $ne: false } }),
     User.countDocuments({ role: "admin", isActive: false }),
@@ -92,7 +115,7 @@ const getOverview = async (_req, res) => {
       getRegistrationSeries(),
       getUserDistribution(),
       User.find({ role: "admin" }).select("name email isActive createdAt").sort({ createdAt: -1 }).limit(5).lean(),
-      User.find({ role: "member" }).select("name email createdAt").sort({ createdAt: -1 }).limit(5).lean(),
+      User.find({ role: "member", isDeleted: { $ne: true } }).select("name email createdAt").sort({ createdAt: -1 }).limit(5).lean(),
       ActivityLog.find().sort({ createdAt: -1 }).limit(6).lean(),
     ]);
     res.json({ statistics, registrationStats, roleDistribution, recentAdmins, recentMembers, recentActivity });
@@ -221,6 +244,8 @@ const createAdmin = async (req, res) => {
     const name = typeof req.body.name === "string" ? req.body.name.trim() : "";
     const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
     const password = typeof req.body.password === "string" ? req.body.password : "";
+    const profileImage = parseProfileImage(req.body);
+    if (profileImage.error) return res.status(400).json({ message: profileImage.error });
     if (!name || !email || !password) {
       return res.status(400).json({ message: "name, email, and password are required" });
     }
@@ -235,7 +260,7 @@ const createAdmin = async (req, res) => {
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const admin = await User.create({ name, email, password: hashedPassword, role: "admin", isActive: true });
+    const admin = await User.create({ name, email, password: hashedPassword, role: "admin", isActive: true, profileImageUrl: profileImage.value });
     await logActivity({ actor: req.user, action: "admin.created", targetType: "admin", targetId: admin._id, targetName: admin.name, targetEmail: admin.email, summary: `Created admin account for ${admin.name}.` });
     res.status(201).json({ message: "Admin account created", admin: publicAdmin(admin) });
   } catch (error) {
@@ -252,6 +277,9 @@ const updateAdmin = async (req, res) => {
     }
     const admin = await User.findOne({ _id: req.params.id, role: "admin" });
     if (!admin) return res.status(404).json({ message: "Admin account not found" });
+
+    const profileImage = parseProfileImage(req.body);
+    if (profileImage.error) return res.status(400).json({ message: profileImage.error });
 
     if (Object.hasOwn(req.body, "name")) {
       if (typeof req.body.name !== "string" || !req.body.name.trim()) {
@@ -275,6 +303,7 @@ const updateAdmin = async (req, res) => {
       }
       admin.password = await bcrypt.hash(req.body.password, 10);
     }
+    if (profileImage.present) admin.profileImageUrl = profileImage.value;
 
     await admin.save();
     await logActivity({ actor: req.user, action: "admin.updated", targetType: "admin", targetId: admin._id, targetName: admin.name, targetEmail: admin.email, summary: `Updated admin account for ${admin.name}.` });
@@ -327,4 +356,133 @@ const deleteAdmin = async (req, res) => {
   }
 };
 
-module.exports = { getOverview, getSystemReports, getActivityLogs, getSettings, updateSettings, getAdmins, createAdmin, updateAdmin, setAdminActive, deleteAdmin };
+const getMembers = async (req, res) => {
+  try {
+    const filter = { role: "member" };
+    const search = String(req.query.search || "").trim().slice(0, 100);
+    if (search) {
+      const safeSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      filter.$or = [{ name: { $regex: safeSearch, $options: "i" } }, { email: { $regex: safeSearch, $options: "i" } }];
+    }
+    if (req.query.status === "deleted") filter.isDeleted = true;
+    else if (req.query.status === "inactive") {
+      filter.isDeleted = { $ne: true };
+      filter.isActive = false;
+    } else if (req.query.status === "active") {
+      filter.isDeleted = { $ne: true };
+      filter.isActive = { $ne: false };
+    }
+    const members = await User.find(filter).select("-password").sort({ createdAt: -1, name: 1 }).lean();
+    res.json({ members: members.map(publicMember), total: members.length });
+  } catch (error) {
+    res.status(500).json({ message: "Could not load member accounts", error: error.message });
+  }
+};
+
+const createMember = async (req, res) => {
+  try {
+    const name = typeof req.body.name === "string" ? req.body.name.trim() : "";
+    const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    const password = typeof req.body.password === "string" ? req.body.password : "";
+    const profileImage = parseProfileImage(req.body);
+    if (profileImage.error) return res.status(400).json({ message: profileImage.error });
+    if (!name || !email || !password) return res.status(400).json({ message: "name, email, and password are required" });
+    if (!/^\S+@\S+\.\S+$/.test(email)) return res.status(400).json({ message: "Enter a valid email address" });
+    if (password.length < 8) return res.status(400).json({ message: "Password must be at least 8 characters" });
+    if (await emailAlreadyExists(email)) return res.status(409).json({ message: "An account with this email already exists. Restore it if it was previously deleted." });
+
+    const member = await User.create({ name, email, password: await bcrypt.hash(password, 10), role: "member", isActive: true, profileImageUrl: profileImage.value });
+    await logActivity({ actor: req.user, action: "member.created", targetType: "member", targetId: member._id, targetName: member.name, targetEmail: member.email, summary: `Created member account for ${member.name}.` });
+    res.status(201).json({ message: "Member account created", member: publicMember(member) });
+  } catch (error) {
+    if (error.code === 11000) return res.status(409).json({ message: "An account with this email already exists" });
+    const status = error.name === "ValidationError" || error.name === "CastError" ? 400 : 500;
+    res.status(status).json({ message: "Could not create member account", error: error.message });
+  }
+};
+
+const updateMember = async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: "Invalid member ID" });
+    const member = await User.findOne({ _id: req.params.id, role: "member", isDeleted: { $ne: true } });
+    if (!member) return res.status(404).json({ message: "Member account not found" });
+    const profileImage = parseProfileImage(req.body);
+    if (profileImage.error) return res.status(400).json({ message: profileImage.error });
+    if (Object.hasOwn(req.body, "name")) {
+      if (typeof req.body.name !== "string" || !req.body.name.trim()) return res.status(400).json({ message: "name cannot be empty" });
+      member.name = req.body.name.trim();
+    }
+    if (Object.hasOwn(req.body, "email")) {
+      if (typeof req.body.email !== "string" || !/^\S+@\S+\.\S+$/.test(req.body.email.trim())) return res.status(400).json({ message: "Enter a valid email address" });
+      const email = req.body.email.trim().toLowerCase();
+      if (await emailAlreadyExists(email, member._id)) return res.status(409).json({ message: "An account with this email already exists" });
+      member.email = email;
+    }
+    if (Object.hasOwn(req.body, "password") && req.body.password) {
+      if (typeof req.body.password !== "string" || req.body.password.length < 8) return res.status(400).json({ message: "Password must be at least 8 characters" });
+      member.password = await bcrypt.hash(req.body.password, 10);
+    }
+    if (profileImage.present) member.profileImageUrl = profileImage.value;
+    await member.save();
+    await logActivity({ actor: req.user, action: "member.updated", targetType: "member", targetId: member._id, targetName: member.name, targetEmail: member.email, summary: `Updated member account for ${member.name}.` });
+    res.json({ message: "Member account updated", member: publicMember(member) });
+  } catch (error) {
+    if (error.code === 11000) return res.status(409).json({ message: "An account with this email already exists" });
+    const status = error.name === "ValidationError" || error.name === "CastError" ? 400 : 500;
+    res.status(status).json({ message: "Could not update member account", error: error.message });
+  }
+};
+
+const setMemberActive = async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: "Invalid member ID" });
+    if (typeof req.body.isActive !== "boolean") return res.status(400).json({ message: "isActive must be true or false" });
+    const member = await User.findOneAndUpdate(
+      { _id: req.params.id, role: "member", isDeleted: { $ne: true } },
+      { $set: { isActive: req.body.isActive } },
+      { new: true, runValidators: true },
+    );
+    if (!member) return res.status(404).json({ message: "Member account not found" });
+    await logActivity({ actor: req.user, action: req.body.isActive ? "member.activated" : "member.deactivated", targetType: "member", targetId: member._id, targetName: member.name, targetEmail: member.email, summary: `${req.body.isActive ? "Activated" : "Deactivated"} member account for ${member.name}.` });
+    res.json({ message: req.body.isActive ? "Member account activated" : "Member account deactivated", member: publicMember(member) });
+  } catch (error) {
+    const status = error.name === "CastError" ? 400 : 500;
+    res.status(status).json({ message: "Could not update member status", error: error.message });
+  }
+};
+
+const restoreMember = async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: "Invalid member ID" });
+    const member = await User.findOneAndUpdate(
+      { _id: req.params.id, role: "member", isDeleted: true },
+      { $set: { isDeleted: false, isActive: true, deletedAt: null, deletedBy: null } },
+      { new: true, runValidators: true },
+    );
+    if (!member) return res.status(404).json({ message: "Deleted member account not found" });
+    await logActivity({ actor: req.user, action: "member.restored", targetType: "member", targetId: member._id, targetName: member.name, targetEmail: member.email, summary: `Restored member account for ${member.name}.` });
+    res.json({ message: "Member account restored. Their existing password and data are unchanged.", member: publicMember(member) });
+  } catch (error) {
+    const status = error.name === "CastError" ? 400 : 500;
+    res.status(status).json({ message: "Could not restore member account", error: error.message });
+  }
+};
+
+const deleteMember = async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: "Invalid member ID" });
+    const member = await User.findOneAndUpdate(
+      { _id: req.params.id, role: "member", isDeleted: { $ne: true } },
+      { $set: { isDeleted: true, isActive: false, deletedAt: new Date(), deletedBy: req.user._id } },
+      { new: true },
+    );
+    if (!member) return res.status(404).json({ message: "Member account not found" });
+    await logActivity({ actor: req.user, action: "member.deleted", targetType: "member", targetId: member._id, targetName: member.name, targetEmail: member.email, summary: `Soft-deleted member account for ${member.name}.` });
+    res.json({ message: "Member account removed and can be restored later" });
+  } catch (error) {
+    const status = error.name === "CastError" ? 400 : 500;
+    res.status(status).json({ message: "Could not remove member account", error: error.message });
+  }
+};
+
+module.exports = { getOverview, getSystemReports, getActivityLogs, getSettings, updateSettings, getAdmins, createAdmin, updateAdmin, setAdminActive, deleteAdmin, getMembers, createMember, updateMember, setMemberActive, restoreMember, deleteMember };

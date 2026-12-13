@@ -22,6 +22,7 @@ import ShoppingList from "./pages/User/ShoppingList";
 import FoodWaste from "./pages/User/FoodWaste";
 import SuperadminDashboard from "./pages/Superadmin/SuperadminDashboard";
 import ManageAdmins from "./pages/Superadmin/ManageAdmins";
+import ManageMembers from "./pages/Superadmin/ManageMembers";
 import SystemReports from "./pages/Superadmin/SystemReports";
 import ActivityLogs from "./pages/Superadmin/ActivityLogs";
 import SystemSettings from "./pages/Superadmin/SystemSettings";
@@ -44,6 +45,7 @@ const App = () => {
             <Route element={<PrivateRoute allowedRoles={["superadmin"]} />}>
               <Route path="/superadmin/dashboard" element={<SuperadminDashboard />} />
               <Route path="/superadmin/admins" element={<ManageAdmins />} />
+              <Route path="/superadmin/members" element={<ManageMembers />} />
               <Route path="/superadmin/reports" element={<SystemReports />} />
               <Route path="/superadmin/activity-logs" element={<ActivityLogs />} />
               <Route path="/superadmin/settings" element={<SystemSettings />} />

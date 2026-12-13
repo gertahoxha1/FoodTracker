@@ -14,6 +14,9 @@ const protect = async (req, res, next) => {
             if (!req.user) {
                 return res.status(401).json({ message: "User account no longer exists" })
             }
+            if (req.user.isDeleted === true) {
+                return res.status(403).json({ message: "This account has been deleted" })
+            }
             if (req.user.isActive === false) {
                 return res.status(403).json({ message: "This account is inactive" })
             }

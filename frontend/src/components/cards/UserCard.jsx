@@ -1,6 +1,7 @@
 import React from "react";
+import { LuTrash2 } from "react-icons/lu";
 
-const UserCard = ({ userInfo }) => {
+const UserCard = ({ userInfo, onDelete }) => {
   return (
     <div className="user-card p-2">
       <div className="flex items-center justify-between">
@@ -15,6 +16,7 @@ const UserCard = ({ userInfo }) => {
             <p className="text-xs text-gray-500">{userInfo?.email}</p>
           </div>
         </div>
+        {onDelete && <button type="button" onClick={onDelete} aria-label={`Remove ${userInfo?.name}`} title="Remove member" className="rounded-lg p-2 text-gray-400 transition hover:bg-rose-50 hover:text-rose-600"><LuTrash2 /></button>}
       </div>
       <div className="flex items-end gap-3 mt-5">
         <StatCard
